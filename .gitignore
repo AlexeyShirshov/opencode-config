@@ -8,6 +8,7 @@ auth.json.bak
 node_modules/
 package-lock.json
 bun.lock
+!/config/plugins/soft-factory/bun.lock
 
 # .NET build output (config/tools/roslyn-cli)
 bin/
