@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "64fc44f6418567385b35333c296eadb928bc54e0",
-  "vendoredAt": "2026-12-01T15:17:03.047Z",
+  "commit": "1291005dc07e1604fec0bdecc7a4b437d8882a8f",
+  "vendoredAt": "2026-12-01T16:16:25.533Z",
   "items": {
     "skill/pdca": {
       "source": "skills/pdca",
@@ -52,7 +52,7 @@
     "plugin/soft-factory": {
       "source": "opencode/plugins/soft-factory",
       "target": "config/plugins/soft-factory",
-      "hash": "affd3c7780ef6f38a46b0cc04d6e0c0cb3af31f461b8e8e0c40f742b9f3f2760"
+      "hash": "cdac5aa2f5de23b0297b84cfdc8f0db375841b96abdf62913a4a38b9f95b4062"
     }
   }
 }
