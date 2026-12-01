@@ -173,12 +173,13 @@ async function onceProject(providerPort: number, prefix: string) {
 }
 
 describe.skipIf(!enabled)("OpenCode model inference integration", () => {
-  it.each(["accepted", "accepted-autocommit", "incomplete-do", "terminal-plan", "terminal-plan-pin-denied", "act-write-denied", "legacy-act"])("drives a bounded PDCA cycle and reuses its completed turns on resume (%s)", async (scenario) => {
+  it.each(["accepted", "accepted-autocommit", "accepted-check-work", "incomplete-do", "terminal-plan", "terminal-plan-pin-denied", "act-write-denied", "legacy-act"])("drives a bounded PDCA cycle and reuses its completed turns on resume (%s)", async (scenario) => {
     const pinDenied = scenario === "terminal-plan-pin-denied"
     const terminal = scenario === "terminal-plan" || pinDenied
     const actDenied = scenario === "act-write-denied"
     const legacy = scenario === "legacy-act"
-    const autocommit = scenario === "accepted-autocommit"
+    const checkWork = scenario === "accepted-check-work"
+    const autocommit = scenario === "accepted-autocommit" || checkWork
     const needsFacts = scenario === "accepted" || autocommit
     const task = autocommit ? "Compute the value. Автокомит." : "Compute the value"
     const cannotFinish = scenario === "incomplete-do" || actDenied || legacy
@@ -361,7 +362,7 @@ describe.skipIf(!enabled)("OpenCode model inference integration", () => {
           if (turns.includes("gather-check-evidence")) {
             if (recoverCheck && !turns.includes("check-recover")) {
               const blocked = await pin("report", "Verdict: not accepted. Test endpoint unavailable.")
-              await record("- phase: `CHECK` · record: `open` · outcome: `pending`")
+              await record("- phase: `CHECK` · record: `open` · outcome: `pending`\n- Recovery: Current evidence remains unverified.")
               return respond(parsed, response, `CHECK pending.\nSOFT-FACTORY {"route":"blocked","check":${blocked},"reason":"Test endpoint unavailable."}`)
             }
             if (autocommit) expect(brief).toContain("leave ACT open and omit actReady")
@@ -379,8 +380,14 @@ describe.skipIf(!enabled)("OpenCode model inference integration", () => {
           text = `Evidence gathered.\nSOFT-FACTORY {"packet":${candidate}}`
         } else if (brief?.startsWith("Soft Factory recovery turn:")) {
           turns.push("check-recover")
-          expect(brief).toContain("attempts/live-results.xml")
-          expect(brief).toContain("Do not rerun tests")
+          if (checkWork) {
+            expect(brief).toContain("outside the spent CHECK re-gather")
+            expect(brief).toContain("Run the selected test against an isolated fixture.")
+            expect(brief).toContain("Confirm the candidate identity before and after")
+          } else {
+            expect(brief).toContain("attempts/live-results.xml")
+            expect(brief).toContain("Do not rerun tests")
+          }
           candidate = await pin("check", "mode: candidate\nNew evidence: attempts/live-results.xml\n<!-- end CHECK handoff -->\n")
           text = `Availability confirmed.\nSOFT-FACTORY {"packet":${candidate}}`
         } else if (brief === retrospective && retrospective) {
@@ -464,22 +471,27 @@ describe.skipIf(!enabled)("OpenCode model inference integration", () => {
           if (matching.length === count) return matching
           if (inbox.some((item) => item.payload?.text?.includes("Blocked:") &&
               !item.payload.text.includes(expected) &&
-              !(recoverCheck && item.payload.text.includes("Test endpoint unavailable.")))) break
+              !(recoverCheck && item.payload.text.includes("Current evidence remains unverified.")))) break
           await wait(150)
         }
         throw new Error(JSON.stringify({ inbox, turns, logs: server.logs() }))
       }
       await command(task)
       if (recoverCheck) {
-        const [pending] = await closureNotices(1, "Test endpoint unavailable.")
+        const [pending] = await closureNotices(1, "Current evidence remains unverified.")
+        expect(pending!.payload!.text).not.toContain("Test endpoint unavailable.")
         const [, run, check] = /--resume (run_[a-z0-9_]+) --check-evidence (msg_[a-zA-Z0-9]+)/u.exec(pending!.payload!.text!)!
         const beforeRecovery = [...turns]
         await command(`--resume ${run}`)
-        await closureNotices(2, "Test endpoint unavailable.")
+        await closureNotices(2, "Current evidence remains unverified.")
         expect(turns).toEqual(beforeRecovery)
-        const children = await api(`?parentID=${chat.id}`)
-        const scout = children.find((worker: { agent: string }) => worker.agent === "pdca-scout")
-        await api(`/${scout.id}/prompt`, { text: `Confirm available CHECK evidence ${check}.`, delivery: "queue" })
+        if (checkWork) {
+          await command(`--resume ${run} --check-work ${check} Run the selected test against an isolated fixture.`)
+        } else {
+          const children = await api(`?parentID=${chat.id}`)
+          const scout = children.find((worker: { agent: string }) => worker.agent === "pdca-scout")
+          await api(`/${scout.id}/prompt`, { text: `Confirm available CHECK evidence ${check}.`, delivery: "queue" })
+        }
       }
       if (delegatedDo) {
         await expect.poll(async () => {
@@ -528,7 +540,7 @@ describe.skipIf(!enabled)("OpenCode model inference integration", () => {
         "plan", ...(cannotFinish ? [] : ["scout", "request-quote", "scout-quote", "finish-plan", "withheld", "clarify"]), "record", "do",
         ...(delegatedDo ? ["do-progress", "do-child", "do-finish"] : []),
         ...(cannotFinish ? ["record-incomplete-do"] : ["check", "record-check", "gather-check-evidence", "check", "record-check"]),
-        ...(recoverCheck ? ["evidence-notice", "check-recover", "check", "record-check"] : []),
+        ...(recoverCheck ? [...(checkWork ? [] : ["evidence-notice"]), "check-recover", "check", "record-check"] : []),
         "retrospective", ...(legacy || autocommit ? ["act"] : []),
       ])
       const firstTurns = [...turns]
