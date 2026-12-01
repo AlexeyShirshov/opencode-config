@@ -6,6 +6,7 @@ import { errorMessage } from "../../util/redact.js"
 import type { TerminalReportPin } from "./pdca-report-pin.js"
 import { requireConversation, type NativeSession, type OpenCodePluginContext } from "./conversation.js"
 import type { SessionMessage } from "./types.js"
+import { projectOverlayBrief } from "./pdca-project-overlay.js"
 
 export type PdcaRole = "pdca-planner" | "pdca-executor" | "pdca-check" | "pdca-scout" | "pdca-escalate"
 export type PdcaReport = { sessionID: string; id: string; text: string; promptID?: string }
@@ -170,6 +171,7 @@ export type PdcaDrive = {
   sessionID: string
   runID: string
   pdcaPath: string
+  projectOverlay?: string
   task: string
   plan: PdcaReport
   terminalReportPin?: TerminalReportPin
@@ -190,19 +192,35 @@ export function pdcaTurnID(runID: string, turn: string) {
   return `msg_sf_${sha256(`${runID}:${turn}`).slice(0, 24)}`
 }
 
-export function pdcaTurns({ ctx, sessionID, runID, signal }: PdcaDrive) {
+function roleBusy(session: NativeSession, messages: readonly SessionMessage[]) {
+  const { busy, idle } = session.time
+  // Fast turns can start and end in the same millisecond.
+  return busy !== undefined &&
+    (busy > (idle ?? -1) || (busy === idle && messages.at(-1)?.type !== "idle"))
+}
+
+export function pdcaTurns({ ctx, sessionID, runID, signal, projectOverlay }: PdcaDrive) {
   return async (agent: PdcaRole, turn: string, brief: string, beforeSend?: () => Promise<void>): Promise<PdcaReport & { brief: string }> => {
+    if (projectOverlay && (agent === "pdca-planner" || agent === "pdca-executor")) {
+      brief += `\n\n${projectOverlayBrief(projectOverlay, agent)}`
+    }
     signal.throwIfAborted()
     const parent = await requireConversation(ctx, sessionID)
     const id = pdcaWorkerID(runID, agent)
-    const session = await pdcaChild(ctx, parent, agent, id, { source: "soft-factory", runID })
+    await pdcaChild(ctx, parent, agent, id, { source: "soft-factory", runID })
     const promptID = pdcaTurnID(runID, turn)
-    const messages = await roleMessages(ctx, id)
-    const { busy: busyAt, idle: idleAt } = session.time
-    // Fast turns can start and end in the same millisecond.
-    const busy = busyAt !== undefined &&
-      (busyAt > (idleAt ?? -1) || (busyAt === idleAt && messages.at(-1)?.type !== "idle"))
-    const prior = messages.find((message) => message.type === "user" && message.id === promptID)
+    let messages = await roleMessages(ctx, id)
+    let busy = roleBusy(await ctx.session.get({ sessionID: id }), messages)
+    const findPrompt = () => messages.find((message) => message.type === "user" && message.id === promptID)
+    let prior = findPrompt()
+    if (!prior && messages.length && busy) {
+      // A completed report can be visible before OpenCode releases the worker.
+      // Wait for that release and reconcile the stable prompt before admission.
+      await ctx.session.wait({ sessionID: id }, { signal })
+      messages = await roleMessages(ctx, id)
+      busy = roleBusy(await ctx.session.get({ sessionID: id }), messages)
+      prior = findPrompt()
+    }
     if (prior) {
       const existing = pdcaTurn(messages, promptID, agent)
       if (existing.report) return { ...existing.report, sessionID: id, brief: prior.text ?? "" }
