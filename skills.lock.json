@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "b6e25da4b6591218b34cfcda8e3f87f72105195d",
-  "vendoredAt": "2026-12-04T07:52:55.862Z",
+  "commit": "bddd8f46053fde64c4d7acb5b535dd7779a2dc6e",
+  "vendoredAt": "2026-12-04T15:19:25.872Z",
   "items": {
     "skill/pdca": {
       "source": "skills/pdca",
@@ -27,7 +27,7 @@
     "skill/pdca-incremental": {
       "source": "skills/pdca-incremental",
       "target": "config/skills/pdca-incremental",
-      "hash": "ded59c3262ef59683a47021293b3c2b143cfef77fea2238fd50b2ab71da55a66"
+      "hash": "6c342f59b83cf9e054661fc9dc531c86b4f1dd9a3fda688fa9b5ad4c5c914380"
     },
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
