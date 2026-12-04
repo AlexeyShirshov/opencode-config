@@ -1,13 +1,13 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "bddd8f46053fde64c4d7acb5b535dd7779a2dc6e",
-  "vendoredAt": "2026-12-04T15:19:25.872Z",
+  "commit": "a1519c318538dff6e526c44807a258852256ca87",
+  "vendoredAt": "2026-12-04T15:45:54.956Z",
   "items": {
     "skill/pdca": {
       "source": "skills/pdca",
       "target": "config/skills/pdca",
-      "hash": "b0f7bc873ae79c779360fe0352e8ed612680aae2b82eb679e76d8b831cc3096a"
+      "hash": "3d14f45bc66ebca4274fff3fcef8caf98477ad00bf70d73745d31183a55c3958"
     },
     "skill/pdca-coder": {
       "source": "skills/pdca-coder",
