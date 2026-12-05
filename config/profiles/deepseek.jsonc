@@ -26,7 +26,7 @@
   "default_agent": "build",
 
   // ── Привязка ролей к моделям (сами роли — в общих `agents/*.md`: только prompt/permission) ──
-  // PLAN, CHECK, исполнение и эскалация идут через ChatGPT.
+  // PLAN, CHECK и эскалация идут через ChatGPT, исполнение — через DeepSeek.
   // Beam ограничен дневной квотой; цель fallback зависит от правил zen-failover.
   // При квотной ошибке openai zen-failover может переключить на платный Console;
   // истечение токена (401) само по себе такого переключения не гарантирует.
@@ -38,12 +38,14 @@
   "agent": {
     "pdca-planner": { "model": "openai/gpt-6.2-sol", "variant": "max" },
     "pdca-check": { "model": "openai/gpt-6.2-astra" },
+    "pdca-security-auditor": { "model": "openai/gpt-6.2-astra", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.2-astra", "variant": "xhigh" },
-    "pdca-executor": { "model": "openai/gpt-6.2-sol", "variant": "low" },
+    "pdca-executor": { "model": "deepseek/deepseek-flash", "variant": "max" },
     "architect": { "model": "openai/gpt-6.2-astra" },
-    "coder": { "model": "openai/gpt-6.2-sol", "variant": "low" },
+    "coder": { "model": "deepseek/deepseek-flash", "variant": "max" },
 
     "scout": { "model": "openai/gpt-6-luna" },
+    "pdca-scout": { "model": "openai/gpt-6-luna" },
     "pdca-orchestrator": { "model": "openai/gpt-6.1-terra", "variant": "xhigh" }
   },
 
