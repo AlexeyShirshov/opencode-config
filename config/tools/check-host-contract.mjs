@@ -120,9 +120,8 @@ function allowedResources(rules, action) {
 }
 
 // ── agents: shared frontmatter rules ────────────────────────────────────────
-// Legacy V1 lens agents (dotnet-*, docfx-specialist) carry neither `mode:` nor
-// `# tier:` and are not bound in profiles; they are left as they are. Every
-// tiered or profile-bound agent must be well-formed.
+// Every tiered or profile-bound agent must be well-formed. Untiered, unbound
+// agents are left as they are.
 for (const f of AGENT_FILES) {
   const where = `agents/${f}`
   const id = basename(f, ".md")
@@ -222,6 +221,8 @@ for (const f of AGENT_FILES) {
   if (front) {
     const rules = shortRules(front)
     if (effective(rules, "task", "*") !== "deny") fail(`${where}: task must start from *: deny`)
+    // Family roles only: host/project specialists are declared by a project
+    // overlay (e.g. nextorm-pdca), never by the shared dispatcher.
     const expected = [
       "pdca-planner",
       "pdca-executor",
@@ -229,8 +230,6 @@ for (const f of AGENT_FILES) {
       "pdca-escalate",
       "pdca-scout",
       "pdca-security-auditor",
-      "docfx-specialist",
-      "dotnet-*",
     ]
     const got = allowedResources(rules, "task").sort()
     if (got.join(",") !== expected.slice().sort().join(","))
@@ -242,7 +241,7 @@ for (const f of AGENT_FILES) {
   }
 }
 
-// ── pdca-security-auditor: exactly three read-only skills ───────────────────
+// ── pdca-security-auditor: read-only, no host skills in the shared role ─────
 {
   const where = "agents/pdca-security-auditor.md"
   const p = join(AGENTS, "pdca-security-auditor.md")
@@ -250,10 +249,9 @@ for (const f of AGENT_FILES) {
   if (front) {
     const rules = shortRules(front)
     if (effective(rules, "skill", "*") !== "deny") fail(`${where}: skill must start from *: deny`)
-    const expected = ["dotnet-security-owasp", "dotnet-secrets-management", "dotnet-cryptography"]
     const got = allowedResources(rules, "skill").sort()
-    if (got.join(",") !== expected.slice().sort().join(","))
-      fail(`${where}: skill allowlist must be exactly three skills, got [${got}]`)
+    if (got.length)
+      fail(`${where}: shared role must name no host skill (project overlay declares them), got [${got}]`)
     if (effective(rules, "edit", "*") !== "deny") fail(`${where}: edit must be denied (read-only auditor)`)
   }
 }
