@@ -18,15 +18,13 @@
 - Third-party skills outside the vendor manifest are maintained in the appropriate profile directory in `opencode-config` (for example, `config/skills-deepseek/`). Both categories reach the host only through an explicit deploy; an edit found in the host is never "legalised" by copying it back. Full workflow: `AGENTS.md` in the `opencode-config` repo.
 - Project-specific overlays belong in their own project repository (for example, `.opencode/skills/<overlay>/`), not in the shared skills repo or host config. Write to another repository only when the user names it and requests the work.
 
-## C# symbols: Roslyn only
+## C# navigation: codegraph first, semantics verified
 
-- For any C# symbol question (definitions, references, call sites, implementations, overloads, members, renames, impact) never use `rg`/`grep`/`glob` or other text search — use the `roslyn` tool, always, as the very first step.
-- `rg`/`grep` are only for non-symbol text: string literals, comments, docs/markdown, configs, non-`.cs` files, or as a last resort when `roslyn` cannot load a solution / there is no `.cs`. If you fall back, say so and never present it as a resolved symbol.
-- Discover with `roslyn structure`/`types`/`members`, answer with `refs`/`callers`/`implementations`, edit with `roslyn rename`; never rename via `sed` or infer a symbol from text search.
-- `roslyn` is daemon-backed (first call loads the solution, later calls are ms); "rg is faster" is never a valid reason.
-- **In V2 there is no top-level `roslyn` tool — call it inside `execute`:** `const r = await tools.roslyn({ action: "refs", target: "Ns.Type.Member" }); return r`. "I don't see a `roslyn` tool" is never a reason to fall back to `rg`/`grep`. If it is missing from the Code Mode catalog, run `search({ query: "roslyn" })` first — the catalog is partial while MCP servers reconnect, but the tool itself is always registered.
-- Batch several `tools.roslyn(...)` calls in ONE `execute` (`Promise.all([...])`): one round-trip instead of many, the daemon keeps the solution loaded.
-- Pass `solution: "/abs/path/to/X.slnx"` when the session directory has no `.sln`/`.slnx` (e.g. you are in a docs/config repo and the solution lives elsewhere).
+- For C# navigation (definitions, references, call sites, members, impact) start with the `codegraph` MCP tools instead of blind `rg`/`grep`: `project_map`, `find_references`, `get_call_graph`, `get_ast_node`, `module_overview`, `ast_search`, `semantic_code_search`.
+- The graph is name-based and approximate: it does not resolve overloads, generics, type inference or interface implementations, and it drops ambiguous call edges. Anything that depends on exact semantics must be verified with the compiler/build (`dotnet build`, tests) or by reading the code; never present a graph edge as a resolved symbol.
+- `rg`/`grep` stay correct for string literals, comments, docs/markdown, configs, non-`.cs` files, and as the fallback when the graph has no answer.
+- **In V2 MCP tools are called inside `execute`:** `const r = await tools.codegraph.find_references({ symbol: "Ns.Type.Member" }); return r`. If the tool is missing from the partial catalog, run `search({ query: "codegraph" })` first. Batch several calls in ONE `execute` (`Promise.all([...])`).
+- The index lives in `<project>/.code-graph/`; the server re-indexes changed files on the next query, and `code-graph-mcp incremental-index` from the project root refreshes it manually.
 
 ## A denied tool call rejects the call, not the tool
 

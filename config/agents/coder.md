@@ -101,10 +101,12 @@ autonomous mode there is no user: the orchestrator takes it through `pdca-planne
 and the question becomes a STOP with a recorded outcome, §Autonomous mode) instead of guessing.
 Make the minimal sufficient changes.
 
-- **C# symbols — `roslyn` only** (never `rg`/`grep`/`sed`): in V2 the call goes **inside
-  `execute`** — `const r = await tools.roslyn({ action: "members", target: "Ns.Type" }); return r`;
+- **C# navigation — `codegraph` first, semantics verified** (never `rg`/`grep`/`sed` for symbols):
+  call the `codegraph` MCP tools **inside `execute`** —
+  `const r = await tools.codegraph.find_references({ symbol: "Ns.Type.Member" }); return r`;
   several queries — one `execute` (`Promise.all`); not in the catalog — run
-  `search({ query: "roslyn" })` first; a foreign solution — `solution: "/abs/path.slnx"`.
+  `search({ query: "codegraph" })` first. The graph is name-based: for overloads, generics or
+  interface dispatch confirm with the build/tests before editing.
 - **No TDD ordering.** In the DO phase of a PDCA cycle, code, tests and docs are separate
   parallel streams per the plan: do only the stream assigned to you and do not wait for the
   others. The only red→green requirement is a **regression test on a bug fix**: show that it fails

@@ -93,13 +93,13 @@ to it — the decision is made there.
 
 ## Tools
 
-- Repo search: `grep`/`glob`/`read`. C# symbols (definitions, references, call sites,
-  implementations, members) — **`roslyn` only**, never text search. In V2 it is not a separate
-  tool but a call **inside `execute`**: `const r = await tools.roslyn({ action: "refs", target:
-  "Ns.Type.Member" }); return r`. Several queries — one `execute` (`Promise.all`). Not in the
-  catalog — run `search({ query: "roslyn" })` first; no `.sln`/`.slnx` in the session catalog —
-  pass `solution: "/abs/path.slnx"`. "Not in the tool list" / "it is not visible in the catalog"
-  is **not** a reason to fall back to `grep`.
+- Repo search: `grep`/`glob`/`read`. C# navigation (definitions, references, call sites,
+  implementations, members) — the `codegraph` MCP tools first, never blind text search. In V2
+  they are calls **inside `execute`**: `const r = await tools.codegraph.find_references({
+  symbol: "Ns.Type.Member" }); return r`. Several queries — one `execute` (`Promise.all`). Not in
+  the catalog — run `search({ query: "codegraph" })` first. The graph is name-based and
+  approximate (no overload/generic/interface resolution): report graph edges as candidates, not
+  resolved symbols, and verify semantics by reading the code.
 - Web: `webfetch` on specific URLs.
 - MCP: `context7` (library docs), `mslearn` (Microsoft/Azure), `deepwiki` (GitHub repo wikis),
   `gitmcp` (repo docs). Library APIs/behaviour — there first, memory only after that.

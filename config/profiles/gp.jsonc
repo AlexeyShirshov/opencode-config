@@ -81,6 +81,11 @@
         "type": "remote",
         "disabled": false,
         "url": "https://gitmcp.io/docs"
+      },
+      "codegraph": {
+        "type": "local",
+        "disabled": false,
+        "command": ["/home/alex/.local/share/code-graph/bin/code-graph-mcp", "serve"]
       }
     }
   }
