@@ -10,6 +10,7 @@
 | `dot-agents/skills/`, `dot-agents/.skill-lock.json` | `~/.agents/` (`skills/` — глобальный compatibility-источник: виден **всем** профилям без `skills.paths`) |
 | `data/memory.json` | `~/.local/share/opencode/memory.json` |
 | `home/.bashrc`, `home/.bash_aliases` | `~/.bashrc`, `~/.bash_aliases` |
+| `herdr/` | `~/.config/herdr/` и локальный плагин `workspace-size` (выкат — `herdr/install.sh`) |
 
 `config/` содержит:
 

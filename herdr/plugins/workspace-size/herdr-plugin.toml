@@ -1,0 +1,18 @@
+id = "local.workspace-size"
+name = "Workspace Size"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Show workspace disk usage in the Spaces sidebar"
+platforms = ["linux"]
+
+[[startup]]
+command = ["python3", "usage.py", "refresh"]
+
+[[events]]
+on = "workspace.created"
+command = ["python3", "usage.py", "refresh-created"]
+
+[[actions]]
+id = "refresh"
+title = "Refresh workspace sizes"
+command = ["python3", "usage.py", "refresh"]

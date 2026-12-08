@@ -1,0 +1,39 @@
+onboarding = false
+
+[theme]
+name = "one-dark"
+auto_switch = false
+
+[theme.custom]
+sidebar_bg = "#21252b"
+panel_bg = "#21252b"
+
+[keys]
+next_agent = "prefix+a"
+previous_agent = "prefix+shift+a"
+
+[[keys.command]]
+key = "prefix+shift+e"
+type = "shell"
+command = '"${HERDR_BIN_PATH:-herdr}" plugin pane open --plugin ttt.editor --entrypoint editor --focus'
+description = "Open TTT editor"
+
+[ui]
+tab_bar_right = [
+  { type = "command", command = 'python3 "$HOME/sources/opencode-config/herdr/plugins/workspace-size/usage.py" host-status', interval_seconds = 5, timeout_seconds = 2 },
+  { type = "command", command = 'python3 "$HOME/sources/opencode-config/herdr/plugins/workspace-size/usage.py" refresh --scope projects', interval_seconds = 60, timeout_seconds = 240 },
+  { type = "command", command = 'python3 "$HOME/sources/opencode-config/herdr/plugins/workspace-size/usage.py" refresh --scope broad', interval_seconds = 60, timeout_seconds = 240 },
+  { type = "command", command = 'python3 "$HOME/sources/opencode-config/herdr/plugins/workspace-size/usage.py" agent-usage', interval_seconds = 10, timeout_seconds = 8 },
+]
+
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", "machine", "workspace", "tab"],
+  ["agent", "$agent_ram", "$agent_cpu"],
+]
+
+[ui.sidebar.spaces]
+rows = [
+  ["state_icon", "workspace"],
+  ["branch", "git_status", "$disk_size"],
+]
