@@ -105,3 +105,43 @@ complete and is not a phase decision. `inspect` reads the receipt; `recover` rec
 when a restart, missing notice, or explicit request calls for recovery. Treat `unknown` as a resource
 blocker until reconciled. Keep the same phase and counters; never duplicate a managed turn. The
 role omits its completion marker from interim reports while required background work is pending.
+
+## Dynamic subagent host
+
+This route applies when the host registers subagents dynamically per conversation (Antigravity
+`agy`, using `define_subagent`, `invoke_subagent`, and `send_message`) instead of reading static
+agent files from disk. No status election is needed.
+
+1. **Load hidden sibling contracts.** In `agy`, contracts with `disable-model-invocation: true`
+   (`pdca-coder`, `pdca-dotnet`, `pdca-collection`, `pdca-incremental`) are omitted from
+   `Available skills`, and `agy` loads a skill by reading its `SKILL.md` via `read_file`. When PLAN
+   selects one of those IDs, read `../<skill-id>/SKILL.md` (relative to the loaded `pdca/SKILL.md`
+   directory) with `read_file`; only report a missing contract if that file is absent or unreadable.
+2. **Check for concrete model IDs before dispatching.**
+   - **If concrete model IDs are bound** in host rules (`AGENTS.md`, `GEMINI.md`, `rules/pdca-models.md`)
+     or the user prompt (e.g. `gemini-4-hydrogen-medium`, `gemini-4-neon-medium`,
+     `claude-opus-5-5-medium`), **do NOT call `define_subagent` or `invoke_subagent`** —
+     `invoke_subagent` only accepts tier aliases (`flash_lite`, `flash`, `pro`, `inherit`) and
+     would silently substitute host tier defaults instead of the bound models. Instead, dispatch each
+     role as an isolated CLI session:
+     - Run `agy -p --model <id> --output-format json` (adding `--mode plan` for read-only roles, and
+       `--resume <conversationId>` for follow-ups), passing the role's `SystemPrompt` from
+       `assets/agy-agents/<role>.json` plus the prepared brief.
+     - Never invent a model ID: confirm exact IDs with `agy models` (or ask the user). Running `agy`
+       from a sandboxed shell may require unsandboxed execution if `~/.gemini/antigravity-cli` is
+       read-only inside the sandbox.
+   - **Otherwise (tier-alias mode)**, register roles once per conversation and dispatch via
+     `invoke_subagent`:
+     1. Read each needed role spec from the installed skill's `assets/agy-agents/<role>.json` (and
+        `pdca-security-auditor.json` from `pdca-coder` or `pdca-dotnet` when selected) and call
+        `define_subagent` with its exact `Name`, `Description`, `SystemPrompt`, `EnableWriteTools`,
+        `EnableSubagentTools`, and `EnableMCPTools`. Do not alter `SystemPrompt` or widen
+        `EnableWriteTools` / `EnableSubagentTools`.
+     2. Call `invoke_subagent` with `TypeName` set to the role name, a short `Role` label, the
+        prepared `Prompt`, `Workspace: "inherit"` (or `"share"`/`"branch"` when an isolated lane is
+        authorized), and `Model` mapped by tier: `cheap` (`pdca-scout`, `pdca-executor`,
+        `pdca-orchestrator`) → `flash_lite`, `medium` (`pdca-planner`, `pdca-check`,
+        `pdca-security-auditor`) → `flash`, `strong` (`pdca-escalate`) → `pro`. Never leave
+        `Model` unset (`inherit`) when a tier split is required.
+     3. Send follow-ups to an existing subagent's `conversationId` via `send_message` rather than
+        launching a duplicate child.

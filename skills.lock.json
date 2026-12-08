@@ -1,33 +1,33 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "63f0971ca038a1875e557af9e64a64276bebf5d4",
-  "vendoredAt": "2026-12-06T06:28:13.155Z",
+  "commit": "5ea9c0618c2f30e918390b59b53af48786f9a445",
+  "vendoredAt": "2026-12-08T06:41:02.282Z",
   "items": {
     "skill/pdca": {
       "source": "skills/pdca",
       "target": "config/skills/pdca",
-      "hash": "3d14f45bc66ebca4274fff3fcef8caf98477ad00bf70d73745d31183a55c3958"
+      "hash": "a1410dbf6205d7aa00fbbf1c1262311ba45b1c850562edb027293b8e669e3994"
     },
     "skill/pdca-coder": {
       "source": "skills/pdca-coder",
       "target": "config/skills/pdca-coder",
-      "hash": "55102aa00f028f98fe65f30a0a2772abdf2ded84fbbf4b7df6524af62eee122c"
+      "hash": "0f209c198b64247b08aa104e8ed9c5523724bdff85bf11a78530407f05b47b5f"
     },
     "skill/pdca-collection": {
       "source": "skills/pdca-collection",
       "target": "config/skills/pdca-collection",
-      "hash": "f08586c114f82358f671c8476f681f27eab1a3e94440c16892fa483fe0646065"
+      "hash": "ffd4d4a8c29c77eb60af6a0180166d0b0a796e2ae289879586efcfb9f0353f4e"
     },
     "skill/pdca-dotnet": {
       "source": "skills/pdca-dotnet",
       "target": "config/skills/pdca-dotnet",
-      "hash": "d0c9528c9b96d755ea4641f4f039d826ba5c6b089454eaf805f09854a98a841d"
+      "hash": "9ff329cb4cdd4fe9d22b12f1666b91d2f1c581fcc1f91e0f0c90f055a20d536a"
     },
     "skill/pdca-incremental": {
       "source": "skills/pdca-incremental",
       "target": "config/skills/pdca-incremental",
-      "hash": "6c342f59b83cf9e054661fc9dc531c86b4f1dd9a3fda688fa9b5ad4c5c914380"
+      "hash": "21a18a9d5867ea3430a6f8a245abf3a205aea70e815e3d3393383742bde4a88b"
     },
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
