@@ -37,12 +37,12 @@
   // теряется при следующем sync.
   "agent": {
     "pdca-planner": { "model": "openai/gpt-6.2-sol", "variant": "max" },
-    "pdca-check": { "model": "openai/gpt-6.2-astra" },
-    "pdca-security-auditor": { "model": "openai/gpt-6.2-astra", "variant": "xhigh" },
+    "pdca-check": { "model": "openai/gpt-6.2-sol" },
+    "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.2-astra", "variant": "xhigh" },
-    "pdca-executor": { "model": "deepseek/deepseek-flash", "variant": "max" },
+    "pdca-executor": { "model": "opencode-go/deepseek-v4.1-flash", "variant": "max" },
     "architect": { "model": "openai/gpt-6.2-astra" },
-    "coder": { "model": "deepseek/deepseek-flash", "variant": "max" },
+    "coder": { "model": "opencode-go/deepseek-v4.1-flash", "variant": "max" },
 
     "scout": { "model": "openai/gpt-6-luna" },
     "pdca-scout": { "model": "openai/gpt-6-luna" },
