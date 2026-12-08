@@ -9,7 +9,7 @@
 | `config/` | `~/.config/opencode/` |
 | `dot-agents/skills/`, `dot-agents/.skill-lock.json` | `~/.agents/` (`skills/` — глобальный compatibility-источник: виден **всем** профилям без `skills.paths`) |
 | `data/memory.json` | `~/.local/share/opencode/memory.json` |
-| `home/.bashrc`, `home/.bash_aliases` | `~/.bashrc`, `~/.bash_aliases` |
+| `home/.bash_aliases` | `~/.bash_aliases`; `~/.bashrc` — настройка машины и в репозиторий не входит |
 | `herdr/` | `~/.config/herdr/` и локальный плагин `workspace-size` (выкат — `herdr/install.sh`) |
 
 `config/` содержит:
@@ -106,7 +106,7 @@ JSON побеждает (`packages/opencode/src/agent/agent.ts`, `if (value.mode
 | `config/superpowers-skills-keep.txt` | курируемый список superpowers-скиллов; installed `~/.config/opencode/superpowers-skills-keep.txt`. Регается только он (симлинки в `~/.config/opencode/superpowers-skills-curated`); остальные скиллы плагина не метутся и читаются по требованию из `<plugin>/node_modules/superpowers/skills/<name>/SKILL.md`. `using-superpowers` в списке **не держать**: bootstrap плагин читает из полного пака и инъектит как раньше (см. строку про `patch-superpowers.mjs`). Применение — `bun ~/.config/opencode/tools/curate-skills.mjs --fix --pack superpowers`; перезапуск opencode обязателен |
 | `config/tools/curate-skills.mjs` | генератор/гейт curated-наборов скиллов по keep-list (`dotnet` → `skills-keep.txt`, `superpowers` → `superpowers-skills-keep.txt`): `--check` (exit 1 при дрейфе), `--fix` (создать/починить симлинки, убрать лишние), `--pack dotnet\|superpowers` (по умолчанию оба). Только симлинки, паки не трогаются |
 | `config/tools/patch-superpowers.mjs` | `cp` в installed + `node ~/.config/opencode/tools/patch-superpowers.mjs` (идемпотентно, две независимые правки). (1) bootstrap не грузится в primary из skip-листа (по умолчанию `architect`; override — `SUPERPOWERS_BOOTSTRAP_SKIP_AGENTS="a,b"`). (2) сайты регистрации скиллов (V1 config-hook + V2 setup) переводятся на `~/.config/opencode/superpowers-skills-curated` (fallback — полный пак), сам bootstrap продолжает читаться из полного пака. Патч применяется ко **всем** найденным копиям плагина: V2 ставит git-плагины в `~/.cache/opencode/npm/<slug>/<stamp>/node_modules/<pkg>`, старый (V1) инсталл — в `~/.cache/opencode/packages/<spec>/node_modules/<pkg>`; патчить один `packages/` недостаточно — живая V2-копия остаётся с полным паком скиллов. **Перезапускать после любого обновления/переустановки плагина superpowers** |
-| `home/.bash_aliases`, `home/.bashrc` | `~/.bash_aliases`, `~/.bashrc`; `bash -n` |
+| `home/.bash_aliases` | `~/.bash_aliases`; `bash -n` |
 | переименование скилла/агента/профиля | старый `rg`-ом в репозитории и в installed; `OPENCODE_CONFIG=… opencode debug skill\|agent\|config` |
 
 Проверка после правки профиля (выкат — только когда он разрешён, см. ниже):
@@ -175,8 +175,9 @@ bun config/tools/sync-profiles.mjs --fix
 # скиллы агентов
 rsync -a dot-agents/ ~/.agents/
 
-# bash (aliases + completion)
-cp home/.bashrc home/.bash_aliases ~/
+# bash: только aliases; ~/.bashrc — настройка машины (не выкатывается),
+# он должен подключать ~/.bash_aliases
+cp home/.bash_aliases ~/
 
 # память MCP
 mkdir -p ~/.local/share/opencode

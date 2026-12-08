@@ -29,3 +29,6 @@ repos/
 __pycache__/
 *.pyc
 *.deb
+
+# machine-local settings (not part of the snapshot)
+home/.bashrc
