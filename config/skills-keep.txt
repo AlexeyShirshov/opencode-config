@@ -32,44 +32,7 @@
 #   validation-patterns
 
 # routing / meta
-dotnet-advisor
-using-dotnet
-dotnet-csharp
-dotnet-api
-dotnet-debugging
-dotnet-devops
-dotnet-library-docs
-dotnet-testing
-dotnet-tooling
-dotnet-ui
 find-skills
 
-# C# language core
-dotnet-csharp-async-patterns
-dotnet-csharp-nullable-reference-types
-dotnet-csharp-code-smells
-
-# testing
-dotnet-testing-strategy
-dotnet-xunit
-dotnet-test-quality
-testcontainers
-dotnet-integration-testing
-
-# web / API
-api-design
-dotnet-api-surface-validation
-
 # design / quality
-dotnet-solid-principles
-type-design-performance
 slopwatch
-
-# security / performance / observability
-dotnet-security-owasp
-dotnet-performance-patterns
-dotnet-benchmarkdotnet
-
-# project / build
-dotnet-project-analysis
-dotnet-version-detection
