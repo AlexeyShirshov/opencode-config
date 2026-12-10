@@ -1,0 +1,9 @@
+[Unit]
+Description=Remove stale .NET bin/obj directories under ~/sources
+Documentation=file:%h/.local/bin/clean-stale-dotnet-binobj.py
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/clean-stale-dotnet-binobj.py
+Nice=10
+IOSchedulingClass=idle

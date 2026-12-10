@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily cleanup of stale .NET bin/obj directories
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+Unit=clean-stale-dotnet-binobj.service
+
+[Install]
+WantedBy=timers.target
