@@ -49,8 +49,9 @@
     "pdca-orchestrator": { "model": "opencode-go/deepseek-v4.1-flash", "variant": "max" }
   },
 
-  // `pdca-dotnet` лежит в общем `~/.config/opencode/skills/` (built-in discovery, виден
-  // всем профилям) — в paths указывать не нужно, только профильные наборы.
+  // Скиллов в снимке нет: `pdca*` на хосте — пользовательская установка извне
+  // (skills.sh); установленная в общий `~/.config/opencode/skills/` видна всем
+  // профилям (built-in discovery) — в paths указывать не нужно, только профильные наборы.
   // Профильный набор dotnet-скиллов — курируемый: регается только `skills-deepseek-curated`
   // (симлинки на выбранные скиллы из полного пака `skills-deepseek`). Что включено — см.
   // `~/.config/opencode/skills-keep.txt`; применить — `bun ~/.config/opencode/tools/curate-skills.mjs --fix`.

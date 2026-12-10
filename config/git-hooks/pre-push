@@ -1,7 +1,7 @@
 #!/bin/sh
 # opencode push guard + source-drift gate.
 #
-# 1) Drift gate (AGENTS.md §Источник истины): in a repo that vendors skills/plugins
+# 1) Drift gate (AGENTS.md §Источник истины): in a repo that vendors plugins
 #    (has config/tools/vendor-skills.mjs and a ../skills checkout), refuse to push
 #    while the snapshot differs from the committed, pushed skills repo.
 # 2) Agent-push guard: a non-interactive (agent/cycle) push is blocked; the user
@@ -24,11 +24,11 @@ if [ -f "$root/config/tools/check-host-contract.mjs" ] && command -v bun >/dev/n
   fi
 fi
 
-# --- 1) skills/plugins snapshot must match the source -----------------------
+# --- 1) plugins snapshot must match the source ------------------------------
 if [ -f "$root/config/tools/vendor-skills.mjs" ] && [ -d "$root/../skills" ]; then
   if command -v bun >/dev/null 2>&1; then
     if ! (cd "$root" && bun config/tools/vendor-skills.mjs --check); then
-      echo "pre-push: BLOCKED — skills/plugins snapshot drifted from the skills repo." >&2
+      echo "pre-push: BLOCKED — plugins snapshot drifted from the skills repo." >&2
       echo "  Fix the source in ../skills (test, commit, push), then:" >&2
       echo "    bun config/tools/vendor-skills.mjs --fix" >&2
       echo "    git add -A && git commit" >&2

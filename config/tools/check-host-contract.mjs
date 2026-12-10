@@ -283,7 +283,6 @@ if (exists(join(AGENTS, "lane.md"))) fail("agents/lane.md: legacy orchestrator n
     for (const stale of [
       "picks the cycle variant",
       "Trigger phrases «по циклу»",
-      "pdca-entry",
       "selected_variant",
     ])
       if (text.includes(stale)) fail(`${where}: stale wording "${stale}"`)
@@ -307,7 +306,7 @@ for (const f of readdirSync(PROFILES).filter((f) => f.endsWith(".jsonc"))) {
   }
   const PDCA_ROLES = ["pdca-planner", "pdca-check", "pdca-escalate", "pdca-executor", "pdca-orchestrator"]
   // Каждый профиль выбирает одну из двух форм (тот же контракт, что в
-  // skills/pdca/tests/test_routing_consistency.py): либо привязаны все PDCA-роли,
+  // skills repo: skills/pdca/tests/test_routing_consistency.py): либо привязаны все PDCA-роли,
   // либо весь PDCA-цикл выключен — skill pdca* → deny И subagent pdca* → deny,
   // и тогда ни одна роль не привязана. Полумера — ошибка.
   const rules = Array.isArray(cfg.permissions) ? cfg.permissions : []
@@ -357,7 +356,7 @@ for (const f of readdirSync(PROFILES).filter((f) => f.endsWith(".jsonc"))) {
     if (text.includes("~1460") || /контракт\s+~?\d+\s+строк/.test(text))
       fail("README.md: brittle line-count claim is back")
     if (text.includes("пустым `model:`")) fail("README.md: stale empty-model claim is back")
-    for (const stale of ["`pdca-entry`", "assets/agents/", "выбирает вариант", "только по скиллу `pdca-dotnet`"])
+    for (const stale of ["assets/agents/", "выбирает вариант", "только по скиллу `pdca-dotnet`"])
       if (text.includes(stale)) fail(`README.md: stale PDCA claim "${stale}"`)
   }
 }

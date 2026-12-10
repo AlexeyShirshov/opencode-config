@@ -13,19 +13,22 @@ import {
 import { homedir } from "node:os"
 import { dirname, join, relative, resolve } from "node:path"
 
-// vendor-skills — the only supported way to get a skill/plugin into this
+// vendor-skills — the only supported way to get a plugin into this
 // snapshot, and the gate that notices when it was edited here instead.
 //
 // Source of truth:
 //   skills repo  (AlexeyShirshov/skills, default ../../skills)
-//     skills/<skill>/              ->  config/skills/<skill>/
 //     opencode/plugins/<plugin>/   ->  config/plugins/<plugin>/
 //   this repo (config/)            ->  ~/.config/opencode/  (deploy only, explicit)
 //
+// Skills are NOT vendored here: the snapshot has no config/skills/. The pdca*
+// family is published from the skills repo to skills.sh and installed by the
+// user on the host — this config neither deploys nor tracks it.
+//
 // Rules enforced here (AGENTS.md §Источник истины):
-//   1. Skills and plugins are edited ONLY in the skills repo, tested, committed
+//   1. Plugins are edited ONLY in the skills repo, tested, committed
 //      and pushed there; `--fix` refuses a dirty or unpushed source.
-//   2. `config/skills/**` and `config/plugins/<vendored>` are copies. Editing
+//   2. `config/plugins/<vendored>` are copies. Editing
 //      them here is drift -> `--check` exits 1.
 //   3. Nothing is written to the host by this tool. A host copy that lags the
 //      snapshot is reported as PENDING DEPLOY (informational), never fixed.
@@ -49,24 +52,18 @@ const HOST_DIR = resolve(
   process.env.OPENCODE_CONFIG_DIR || join(homedir(), ".config", "opencode"),
 )
 
-// What this snapshot vendors from the skills repo. A new skill/plugin is added
-// here only after it exists (committed + pushed) upstream.
+// What this snapshot vendors from the skills repo (plugins only — skills are
+// not vendored, see header). A new plugin is added here only after it exists
+// (committed + pushed) upstream.
 const ITEMS = [
-  { kind: "skill", name: "pdca", source: "skills/pdca", target: "config/skills/pdca" },
-  { kind: "skill", name: "pdca-coder", source: "skills/pdca-coder", target: "config/skills/pdca-coder" },
-  { kind: "skill", name: "pdca-collection", source: "skills/pdca-collection", target: "config/skills/pdca-collection" },
-  { kind: "skill", name: "pdca-dotnet", source: "skills/pdca-dotnet", target: "config/skills/pdca-dotnet" },
-  { kind: "skill", name: "pdca-incremental", source: "skills/pdca-incremental", target: "config/skills/pdca-incremental" },
   { kind: "plugin", name: "git-status", source: "opencode/plugins/git-status", target: "config/plugins/git-status" },
   { kind: "plugin", name: "zen-failover", source: "opencode/plugins/zen-failover", target: "config/plugins/zen-failover" },
   { kind: "plugin", name: "clear-session", source: "opencode/plugins/clear-session", target: "config/plugins/clear-session" },
   { kind: "plugin", name: "soft-factory", source: "opencode/plugins/soft-factory", target: "config/plugins/soft-factory" },
 ]
 
-// Runtime noise that never belongs to a vendored tree. `bin`/`obj`/`TestResults`
-// are MSBuild output: the pdca-dotnet plan-lint fixture ships a Proj.csproj, and an
-// open editor's C# language server design-time-builds it right inside the snapshot —
-// otherwise every `--check` after a `--fix` reports that generated tree as drift.
+// Runtime noise that never belongs to a vendored tree (build output that
+// shows up inside a plugin checkout — copied or hashed trees must not carry it).
 const IGNORED = new Set([
   "__pycache__",
   "node_modules",
@@ -208,15 +205,6 @@ if (check) {
   // Host is downstream by design: lag is PENDING DEPLOY, not an error.
   const pending = []
   if (hostDir && existsSync(hostDir)) {
-    for (const item of ITEMS.filter((i) => i.kind === "skill")) {
-      const snapshot = join(REPO_ROOT, item.target)
-      const host = join(hostDir, "skills", item.name)
-      if (!existsSync(host)) pending.push(`${item.name} (absent on host)`)
-      else {
-        const { problems } = diffTrees(snapshot, host)
-        if (problems.length) pending.push(`${item.name} (${problems.length} path(s))`)
-      }
-    }
     for (const item of ITEMS.filter((i) => i.kind === "plugin")) {
       const snapshot = join(REPO_ROOT, item.target)
       const host = join(hostDir, "plugins", item.name)
