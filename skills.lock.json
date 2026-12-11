@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "3e09e67b9fce95c958c4929b743d43b0de50e1e1",
-  "vendoredAt": "2026-12-10T14:59:39.686Z",
+  "commit": "62e7e85055b5532b628eeb5eac0b7bd07007b539",
+  "vendoredAt": "2026-12-11T03:56:46.286Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
@@ -22,7 +22,7 @@
     "plugin/soft-factory": {
       "source": "opencode/plugins/soft-factory",
       "target": "config/plugins/soft-factory",
-      "hash": "8b1c278bcfc2536781339f57a44c6a0de389537d15d2d5cd78449e480a2acbb4"
+      "hash": "c6e3dfa4e2d052b69af60b11bc9da54a06b16febd175894187e101134d6056a5"
     }
   }
 }
