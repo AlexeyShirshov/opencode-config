@@ -14,6 +14,7 @@
     "session.new": "<leader>n,<leader>т",
     "session.list": "<leader>l,<leader>д",
     "session.timeline": "<leader>g,<leader>п",
+    "session.find": "<leader>f,<leader>а,super+f",
     "session.compact": "<leader>c,<leader>с",
     "model.list": "<leader>m,<leader>ь",
     "agent.list": "<leader>a,<leader>ф",
@@ -65,5 +66,8 @@
   "tabs": {
     "mode": "on"
   },
-  "animations": true
+  "animations": true,
+  "experimental": {
+    "session-find": true
+  }
 }
