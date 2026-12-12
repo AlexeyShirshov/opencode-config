@@ -265,22 +265,14 @@ for (const role of DEAD_ROLES) {
 }
 if (exists(join(AGENTS, "lane.md"))) fail("agents/lane.md: legacy orchestrator name is back")
 
-// ── AGENTS.md: central routing wording ──────────────────────────────────────
+// ── AGENTS.md: exists and stays cycle-agnostic ──────────────────────────────
 {
   const where = "AGENTS.md"
   const p = join(ROOT, "AGENTS.md")
   if (!exists(p)) fail(`${where}: missing`)
   else {
     const text = read(p)
-    for (const token of [
-      "cheap orchestrator",
-      "medium/strong primary",
-      "does not dispatch the cycle",
-      "rights of expensive roles are never widened",
-      "skill pdca",
-      "single entry",
-    ])
-      if (!text.includes(token)) fail(`${where}: missing routing clause "${token}"`)
+    if (/pdca/i.test(text)) fail(`${where}: must not mention pdca`)
     for (const stale of [
       "picks the cycle variant",
       "Trigger phrases «по циклу»",
