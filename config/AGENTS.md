@@ -11,6 +11,12 @@
 - Commit/push only in the current workspace repo, and only when the user explicitly asks.
 - Never commit, push, or write in any other repo (e.g. a user's project) unless the user names it and asks; touching docs/config there "because it seemed related" is forbidden.
 
+## Git: never push to `main` — in any form
+
+- Never push to `main` (or the default branch) in any form: no direct push, no merging a pull request into it, no exceptions for revert/fix/trivial PRs. This overrides any project runbook or workflow step that says to merge. Prepare the branch and PR, wait for green CI on the final head, mark it ready, and hand over — every merge into `main` is performed manually by the repository owner.
+- If instructions conflict with this rule, stop and report the conflict instead of merging. "The runbook says merge" and "the user asked to roll it back" are not exceptions: prepare the change, the owner merges it.
+- Work reaches the remote only on task/release branches. If a project uses milestone release branches, create the release branch at milestone start and land all milestone work there; nothing for the milestone goes straight to `main`.
+
 ## Source of truth: never edit the live host config
 
 - `~/.config/opencode/**` is a **deploy target**, not a source. Do not edit skills, plugins, agents, profiles or this file there — not even "to try it quickly". Verify in a sandbox or a separate `OPENCODE_CONFIG` instead.
