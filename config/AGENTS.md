@@ -23,7 +23,7 @@
 - For C# navigation (definitions, references, call sites, members, impact) start with the `codegraph` MCP tools instead of blind `rg`/`grep`: `project_map`, `find_references`, `get_call_graph`, `get_ast_node`, `module_overview`, `ast_search`, `semantic_code_search`.
 - The graph is name-based and approximate: it does not resolve overloads, generics, type inference or interface implementations, and it drops ambiguous call edges. Anything that depends on exact semantics must be verified with the compiler/build (`dotnet build`, tests) or by reading the code; never present a graph edge as a resolved symbol.
 - `rg`/`grep` stay correct for string literals, comments, docs/markdown, configs, non-`.cs` files, and as the fallback when the graph has no answer.
-- **In V2 MCP tools are called inside `execute`:** `const r = await tools.codegraph.find_references({ symbol: "Ns.Type.Member" }); return r`. If the tool is missing from the partial catalog, run `search({ query: "codegraph" })` first. Batch several calls in ONE `execute` (`Promise.all([...])`).
+- **In V2 MCP tools are called inside `execute`:** `const r = await tools.codegraph.find_references({ symbol_name: "Ns.Type.Member" }); return r`. If the tool is missing from the partial catalog, run `search({ query: "codegraph" })` first. Batch several calls in ONE `execute` (`Promise.all([...])`).
 - The index lives in `<project>/.code-graph/`; the server re-indexes changed files on the next query, and `code-graph-mcp incremental-index` from the project root refreshes it manually.
 
 ## A denied tool call rejects the call, not the tool

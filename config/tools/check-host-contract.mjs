@@ -13,8 +13,9 @@
 
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs"
 import { dirname, join, basename, relative } from "node:path"
+import { fileURLToPath } from "node:url"
 
-const HERE = dirname(new URL(import.meta.url).pathname)
+const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = dirname(HERE) // config/
 const AGENTS = join(ROOT, "agents")
 const PROFILES = join(ROOT, "profiles")
@@ -31,7 +32,7 @@ const AGENT_FILES = readdirSync(AGENTS).filter((f) => f.endsWith(".md"))
 const agentIds = new Set(AGENT_FILES.map((f) => basename(f, ".md")))
 
 function splitFront(text, where) {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/)
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
   if (!m) {
     fail(`${where}: missing frontmatter`)
     return null

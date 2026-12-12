@@ -96,7 +96,7 @@ to it — the decision is made there.
 - Repo search: `grep`/`glob`/`read`. C# navigation (definitions, references, call sites,
   implementations, members) — the `codegraph` MCP tools first, never blind text search. In V2
   they are calls **inside `execute`**: `const r = await tools.codegraph.find_references({
-  symbol: "Ns.Type.Member" }); return r`. Several queries — one `execute` (`Promise.all`). Not in
+  symbol_name: "Ns.Type.Member" }); return r`. Several queries — one `execute` (`Promise.all`). Not in
   the catalog — run `search({ query: "codegraph" })` first. The graph is name-based and
   approximate (no overload/generic/interface resolution): report graph edges as candidates, not
   resolved symbols, and verify semantics by reading the code.

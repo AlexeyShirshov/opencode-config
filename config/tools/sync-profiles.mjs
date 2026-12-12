@@ -11,6 +11,7 @@ import {
 } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 // sync-profiles — copy profiles from the snapshot repo to the installed config,
 // but never silently clobber an installed copy that has unsynced edits.
@@ -29,7 +30,7 @@ import { dirname, join, resolve } from "node:path"
 //   bun tools/sync-profiles.mjs --source DIR --target DIR
 //   bun tools/sync-profiles.mjs --help
 
-const HERE = dirname(new URL(import.meta.url).pathname)
+const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO_CONFIG = dirname(HERE)
 const DEFAULT_SOURCE = join(REPO_CONFIG, "profiles")
 const DEFAULT_TARGET = join(

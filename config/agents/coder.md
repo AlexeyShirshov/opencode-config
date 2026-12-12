@@ -103,7 +103,7 @@ Make the minimal sufficient changes.
 
 - **C# navigation — `codegraph` first, semantics verified** (never `rg`/`grep`/`sed` for symbols):
   call the `codegraph` MCP tools **inside `execute`** —
-  `const r = await tools.codegraph.find_references({ symbol: "Ns.Type.Member" }); return r`;
+  `const r = await tools.codegraph.find_references({ symbol_name: "Ns.Type.Member" }); return r`;
   several queries — one `execute` (`Promise.all`); not in the catalog — run
   `search({ query: "codegraph" })` first. The graph is name-based: for overloads, generics or
   interface dispatch confirm with the build/tests before editing.

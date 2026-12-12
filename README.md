@@ -239,4 +239,5 @@ cp target/release/code-graph-mcp ~/.local/share/code-graph/bin/
 
 - Windows Terminal (для заголовка вкладки), `powershell.exe` доступен из WSL.
 - `~/.local/share/code-graph/bin/code-graph-mcp` — codegraph, собранный из исходников под системный glibc 2.35 (prebuilt требует 2.38+); для пересборки нужен Rust-тулчейн (`cargo`).
+- Windows (нативный хост): `~/.local/share/code-graph/bin/code-graph-mcp.exe` — prebuilt `code-graph-mcp-win32-x64.exe` (GitHub-релиз `sdsrss/code-graph-mcp`, v0.205.0); эмбеддинг-модель — `models.tar.gz` из того же релиза, распакована в `~/.cache/code-graph/models`, в развёрнутых профилях задан env `CODE_GRAPH_MODEL_DIR` (иначе `semantic_code_search` идёт FTS-only).
 - `~/.bun/bin/bun`, `~/.dotnet/tools/roslyn-language-server` (только V1) — абсолютные пути в конфигах завязаны на эту машину.

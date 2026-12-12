@@ -12,6 +12,7 @@ import {
 } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join, relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 // vendor-skills — the only supported way to get a plugin into this
 // snapshot, and the gate that notices when it was edited here instead.
@@ -40,7 +41,7 @@ import { dirname, join, relative, resolve } from "node:path"
 //
 // Env: SKILLS_REPO=/path/to/skills  OPENCODE_CONFIG_DIR=~/.config/opencode
 
-const SCRIPT_DIR = import.meta.dir
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const CONFIG_ROOT = resolve(SCRIPT_DIR, "..")
 const REPO_ROOT = resolve(CONFIG_ROOT, "..")
 const LOCK_PATH = join(REPO_ROOT, "skills.lock.json")
