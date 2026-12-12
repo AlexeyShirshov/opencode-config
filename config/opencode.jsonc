@@ -37,14 +37,14 @@
           },
           "limit": { "context": 1050000, "input": 922000, "output": 128000 }
         },
-        "gpt-6.2-astra": {
-          "name": "GPT-6.2 Astra",
+        "gpt-6.3-astra": {
+          "name": "GPT-6.3 Astra",
           "family": "gpt-astra",
-          "releaseDate": "2026-11-17",
+          "releaseDate": "2026-12-11",
           "capabilities": {
             "tools": true,
             "freeform": ["text", "lark", "regex"],
-            "input": ["text", "image", "pdf"],
+            "input": ["text", "image", "pdf", "audio"],
             "output": ["text"],
             "temperature": false,
             "reasoning": {

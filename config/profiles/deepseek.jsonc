@@ -39,9 +39,9 @@
     "pdca-planner": { "model": "openai/gpt-6.2-sol", "variant": "max" },
     "pdca-check": { "model": "openai/gpt-6.2-sol" },
     "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
-    "pdca-escalate": { "model": "openai/gpt-6.2-astra", "variant": "xhigh" },
+    "pdca-escalate": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
     "pdca-executor": { "model": "opencode-go/muse-ember-1.1-free", "variant": "max" },
-    "architect": { "model": "openai/gpt-6.2-astra" },
+    "architect": { "model": "openai/gpt-6.3-astra" },
     "coder": { "model": "opencode-go/muse-ember-1.1-free", "variant": "max" },
 
     "scout": { "model": "openai/gpt-6-luna" },
