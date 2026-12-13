@@ -129,15 +129,24 @@ filter-package() {
 }
 
 # opencode profiles (oc-ds определяется ниже как функция).
-# oc-gp — на собственном сервере: фоновый сервер opencode один на пользователя и
-# фиксирует конфиг из окружения ПЕРВОГО клиента. Без `--standalone` gp при живом
-# ds-сервере получал ds-конфиг (dotnet-скиллы и pdca, без skills-gp), поэтому
-# приватный сервер здесь обязателен. `--standalone` сохраняет общую БД сессий.
+# oc-gp — на выделенном gp-сервере: фоновый сервер opencode один на пользователя
+# и фиксирует конфиг из окружения ПЕРВОГО клиента, поэтому gp не может жить на нём
+# вместе с ds. Держим ровно два сервера: общий ds и один gp на 127.0.0.1:4097.
+# `oc-gp-server start` поднимает gp-сервер (если он ещё не запущен) и печатает URL;
+# клиент подключается к нему через `--server`, поэтому каждый запуск gp больше не
+# создаёт свой сервер. Управление — `oc-gp-server status|restart|stop|logs`;
+# переопределения — OPENCODE_GP_PORT, OPENCODE_GP_CONFIG, OPENCODE_GP_LOG.
 unalias oc-gp 2>/dev/null || true
 oc-gp() {
-  OPENCODE_CONFIG="$HOME/.config/opencode/profiles/gp.jsonc" \
+  local url
+  url=$("$HOME/.local/bin/oc-gp-server" start) || return
+  (
+    # Пароль создаёт oc-gp-server start; он же нужен клиенту для --server.
+    . "${XDG_STATE_HOME:-$HOME/.local/state}/opencode/gp-server.env"
+    export OPENCODE_PASSWORD
     OPENCODE_HERDR_RESUME_ARGV='["bash","-ic","oc-gp \"$@\"","--"]' \
-    opencode --standalone "$@"
+      exec opencode --server "$url" "$@"
+  )
 }
 
 # oc-ds — основной профиль (обычная работа + PDCA-скилл). Всегда новый сеанс:
