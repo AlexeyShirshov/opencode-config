@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
-  "branch": "chore/zen-failover-drop-argon-kimi",
-  "commit": "75b58bca46228e98e4e1e9404f83899b252c8fcb",
-  "vendoredAt": "2026-12-14T03:31:19.236Z",
+  "branch": "main",
+  "commit": "4480aa7543f8bffb41f1eb04bf88843fc25cbda8",
+  "vendoredAt": "2026-12-14T07:50:38.026Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
@@ -12,7 +12,7 @@
     "plugin/zen-failover": {
       "source": "opencode/plugins/zen-failover",
       "target": "config/plugins/zen-failover",
-      "hash": "717795580b7d92b8617e940d978cc3b58655b9fcf28525a3619d910f57eaac32"
+      "hash": "c48819f2d087bbcd94bb8375fe2cb142dcf0304b0adeada1c678307b9d5ebf69"
     },
     "plugin/clear-session": {
       "source": "opencode/plugins/clear-session",
