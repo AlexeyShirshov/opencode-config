@@ -69,9 +69,6 @@ const RULES = parseRules(RULES_TEXT)
 const MODEL_MAP = parseMap(
   process.env.ZEN_FAILOVER_MAP ??
     [
-      "opencode-go/gemini-4-argon=opencode/gemini-4-argon",
-      "opencode-go/gemini-4-argon-contributor=opencode/gemini-4-argon",
-      "opencode-go/kimi-k3=moonshotai/kimi-k3",
       // Ember is a free model: it survives a degraded Go plan, but its own
       // daily cap moves it to the paid Go DeepSeek twin at max effort.
       "opencode-go/muse-ember-1.1-free=opencode-go/deepseek-v4.1-flash#max",

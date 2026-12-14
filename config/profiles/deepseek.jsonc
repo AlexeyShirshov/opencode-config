@@ -26,7 +26,7 @@
   "default_agent": "build",
 
   // ── Привязка ролей к моделям (сами роли — в общих `agents/*.md`: только prompt/permission) ──
-  // PLAN, CHECK и эскалация идут через ChatGPT, оркестрация — через DeepSeek, исполнение — через Muse Ember.
+  // PLAN, CHECK и эскалация идут через ChatGPT, оркестрация — через Muse Spark, исполнение — через Muse Ember.
   // Beam ограничен дневной квотой; цель fallback зависит от правил zen-failover.
   // При квотной ошибке openai zen-failover может переключить на платный Console;
   // истечение токена (401) само по себе такого переключения не гарантирует.
@@ -46,7 +46,7 @@
 
     "scout": { "model": "openai/gpt-6-luna" },
     "pdca-scout": { "model": "openai/gpt-6-luna" },
-    "pdca-orchestrator": { "model": "opencode-go/deepseek-v4.1-flash", "variant": "max" }
+    "pdca-orchestrator": { "model": "opencode-go/muse-spark-1.3-contributor", "variant": "xhigh" }
   },
 
   // Скиллов в снимке нет: `pdca*` на хосте — пользовательская установка извне

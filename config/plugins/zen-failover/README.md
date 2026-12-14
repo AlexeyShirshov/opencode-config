@@ -21,9 +21,8 @@ again.
 | `opencode-go` (Go plan) | `deepseek/deepseek-flash` |
 | `openai` (ChatGPT Plus/Pro token sharing) | `opencode/<id>` — the same Sol/Codex model on Console, `-fast` stripped |
 
-Per-model overrides: `opencode-go/gemini-4-argon` (and the older
-`-contributor` id) → `opencode/gemini-4-argon`, `opencode-go/kimi-k3` → `moonshotai/kimi-k3`,
-`opencode-go/muse-ember-1.1-free` → `opencode-go/deepseek-v4.1-flash#max` (the paid Go twin at max effort).
+Per-model overrides: `opencode-go/muse-ember-1.1-free` →
+`opencode-go/deepseek-v4.1-flash#max` (the paid Go twin at max effort).
 
 **Free models are exempt.** A model that costs nothing (every price tier is 0) or whose id ends in
 `-free` is never switched off a degraded source, a limit it hits itself never degrades the source,
