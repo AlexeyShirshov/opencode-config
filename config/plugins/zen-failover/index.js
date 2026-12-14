@@ -45,7 +45,7 @@
 // Env:
 //   ZEN_FAILOVER_RULES         source=fallback rules (see above)
 //   ZEN_FAILOVER_MAP           "src/model=dst/model,..." per-model override;
-//                              it also wins for a capped free model (ember -> direct DeepSeek)
+//                              it also wins for a capped free model (ember -> Go DeepSeek)
 //   ZEN_FAILOVER_QUOTA_ONLY    sources where a bare 429 is not a limit (openai)
 //   ZEN_FAILOVER_PROBE_MS      availability probe interval, 0 disables (300000)
 //   ZEN_FAILOVER_PROBE_ON_START  "0" skips the probe at process start (on)
@@ -73,8 +73,8 @@ const MODEL_MAP = parseMap(
       "opencode-go/gemini-4-argon-contributor=opencode/gemini-4-argon",
       "opencode-go/kimi-k3=moonshotai/kimi-k3",
       // Ember is a free model: it survives a degraded Go plan, but its own
-      // daily cap moves it to direct DeepSeek instead of the plan's fallback.
-      "opencode-go/muse-ember-1.1-free=deepseek/deepseek-flash",
+      // daily cap moves it to the paid Go DeepSeek twin instead of the plan's fallback.
+      "opencode-go/muse-ember-1.1-free=opencode-go/deepseek-v4.1-flash",
     ].join(","),
 )
 const RESET_AT_ENV = process.env.ZEN_FAILOVER_RESET_AT
@@ -188,8 +188,8 @@ function freeKey(providerID, ref) {
 /**
  * The fallback a free model moves to while its own pool is capped. A per-model
  * override wins (`ZEN_FAILOVER_MAP`), otherwise the source rule's target applies.
- * `opencode-go` already points at direct DeepSeek, so a capped free model leaves
- * the subscription without touching its paid allowance.
+ * An override may stay on the same provider (Ember -> the paid Go DeepSeek model),
+ * so a capped free model does not always leave the subscription.
  */
 function freeFallbackFor(source, ref) {
   const id = modelID(ref)
