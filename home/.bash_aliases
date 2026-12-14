@@ -129,15 +129,24 @@ filter-package() {
 }
 
 # opencode profiles (oc-ds определяется ниже как функция).
-# oc-gp — на собственном сервере: фоновый сервер opencode один на пользователя и
-# фиксирует конфиг из окружения ПЕРВОГО клиента. Без `--standalone` gp при живом
-# ds-сервере получал ds-конфиг (dotnet-скиллы и pdca, без skills-gp), поэтому
-# приватный сервер здесь обязателен. `--standalone` сохраняет общую БД сессий.
+# oc-gp — на выделенном gp-сервере: фоновый сервер opencode один на пользователя
+# и фиксирует конфиг из окружения ПЕРВОГО клиента, поэтому gp не может жить на нём
+# вместе с ds. Держим ровно два сервера: общий ds и один gp на 127.0.0.1:4097.
+# `oc-gp-server start` поднимает gp-сервер (если он ещё не запущен) и печатает URL;
+# клиент подключается к нему через `--server`, поэтому каждый запуск gp больше не
+# создаёт свой сервер. Управление — `oc-gp-server status|restart|stop|logs`;
+# переопределения — OPENCODE_GP_PORT, OPENCODE_GP_CONFIG, OPENCODE_GP_LOG.
 unalias oc-gp 2>/dev/null || true
 oc-gp() {
-  OPENCODE_CONFIG="$HOME/.config/opencode/profiles/gp.jsonc" \
+  local url
+  url=$("$HOME/.local/bin/oc-gp-server" start) || return
+  (
+    # Пароль создаёт oc-gp-server start; он же нужен клиенту для --server.
+    . "${XDG_STATE_HOME:-$HOME/.local/state}/opencode/gp-server.env"
+    export OPENCODE_PASSWORD
     OPENCODE_HERDR_RESUME_ARGV='["bash","-ic","oc-gp \"$@\"","--"]' \
-    opencode --standalone "$@"
+      exec opencode --server "$url" "$@"
+  )
 }
 
 # oc-ds — основной профиль (обычная работа + PDCA-скилл). Всегда новый сеанс:
@@ -145,7 +154,9 @@ oc-gp() {
 # на пустом проекте он даёт "Unexpected server error" из placeholder sessionID "dummy".
 # ZEN_FAILOVER_RULES: у free-модели (beam-free) свой дневной потолок; когда он выбран,
 # сессия и привязка уезжают на `openai/gpt-6-luna`, а не на платный DeepSeek. Платные
-# модели Go не затронуты: их цели задаёт ZEN_FAILOVER_MAP (argon/kimi → свои двойники).
+# модели Go не затронуты: их цели задаёт ZEN_FAILOVER_MAP (ember → платный двойник,
+# spark оркестратора → бесплатный subq). Env полностью заменяет дефолтный MAP плагина,
+# поэтому список обязан повторять его запись целиком + spark.
 # ZEN_FAILOVER_RESET_OPENCODE_GO: месячная квота Go выбирается целиком и восстанавливается
 # не через неделю, а в дату продления подписки (Console: 17 ноября 18:24Z). Плагин знает
 # только относительный срок, поэтому ставим 14d — с запасом вперёд: недобор хуже перебора,
@@ -160,6 +171,7 @@ oc-ds() {
   OPENCODE_CONFIG="$HOME/.config/opencode/profiles/deepseek.jsonc" \
     OPENCODE_HERDR_RESUME_ARGV='["bash","-ic","oc-ds \"$@\"","--"]' \
     ZEN_FAILOVER_RULES='opencode-go=openai/gpt-6-luna;openai=opencode/<id>' \
+    ZEN_FAILOVER_MAP='opencode-go/muse-ember-1.1-free=opencode-go/deepseek-v4.1-flash,opencode-go/muse-spark-1.3-contributor=opencode-go/subq-savant-1.4-free' \
     ZEN_FAILOVER_RESET_OPENCODE_GO=14d \
     opencode "$@"
 }

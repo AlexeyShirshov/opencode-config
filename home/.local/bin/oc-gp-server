@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# oc-gp-server — one dedicated server for the gp profile.
+#
+# The shared OpenCode service holds the ds profile. This script runs a second,
+# private server on a fixed localhost port; oc-gp connects every gp client to
+# it with `opencode --server`. Exactly two servers: shared ds + this one.
+#
+# Usage: oc-gp-server [start|status|stop|restart|logs]
+#
+# Env:
+#   OPENCODE_GP_PORT    port (default 4097)
+#   OPENCODE_GP_CONFIG  profile (default ~/.config/opencode/profiles/gp.jsonc)
+#   OPENCODE_GP_LOG     server stdout/stderr (default ~/.local/share/opencode/log/gp-server.log)
+#   XDG_STATE_HOME      state dir (default ~/.local/state)
+set -u
+
+port="${OPENCODE_GP_PORT:-4097}"
+config="${OPENCODE_GP_CONFIG:-$HOME/.config/opencode/profiles/gp.jsonc}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/opencode"
+env_file="$state_dir/gp-server.env"
+pid_file="$state_dir/gp-server.pid"
+log_file="${OPENCODE_GP_LOG:-$HOME/.local/share/opencode/log/gp-server.log}"
+url="http://127.0.0.1:$port"
+
+die() {
+  printf 'oc-gp-server: %s\n' "$*" >&2
+  exit 1
+}
+
+usage() {
+  cat <<'EOF'
+Usage: oc-gp-server [start|status|stop|restart|logs]
+
+  start    Start the gp server if it is not running; print its URL (default).
+  status   Show whether the gp server is running.
+  stop     Stop the gp server.
+  restart  Stop and start the gp server.
+  logs     Follow the gp server log.
+
+Env:
+  OPENCODE_GP_PORT    port (default 4097)
+  OPENCODE_GP_CONFIG  profile (default ~/.config/opencode/profiles/gp.jsonc)
+  OPENCODE_GP_LOG     server stdout/stderr (default ~/.local/share/opencode/log/gp-server.log)
+EOF
+}
+
+ensure_password() {
+  mkdir -p "$state_dir" || die "cannot create $state_dir"
+  if [ ! -s "$env_file" ]; then
+    local password
+    if command -v openssl >/dev/null 2>&1; then
+      password=$(openssl rand -hex 32)
+    else
+      password=$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')
+    fi
+    [ -n "$password" ] || die "cannot generate a password"
+    (umask 077; printf 'OPENCODE_PASSWORD=%s\n' "$password" >"$env_file") ||
+      die "cannot write $env_file"
+  fi
+  chmod 600 "$env_file" 2>/dev/null || true
+}
+
+load_password() {
+  [ -s "$env_file" ] || return 1
+  # shellcheck disable=SC1090
+  . "$env_file"
+  [ -n "${OPENCODE_PASSWORD:-}" ]
+}
+
+listening() {
+  local code
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 1 "$url/api/info" 2>/dev/null) || true
+  [ -n "$code" ] && [ "$code" != "000" ]
+}
+
+healthy() {
+  load_password || return 1
+  OPENCODE_PASSWORD="$OPENCODE_PASSWORD" \
+    opencode api get /api/info --server "$url" >/dev/null 2>&1
+}
+
+listener_pid() {
+  ss -ltnp "sport = :$port" 2>/dev/null |
+    sed -n 's/.*pid=\([0-9][0-9]*\).*/\1/p' |
+    head -n 1
+}
+
+is_gp_pid() {
+  case "$(ps -p "$1" -o args= 2>/dev/null)" in
+    *opencode*serve*--port*"$port"*) return 0 ;;
+  esac
+  return 1
+}
+
+server_pid() {
+  local pid
+  if [ -s "$pid_file" ]; then
+    pid=$(cat "$pid_file" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && is_gp_pid "$pid"; then
+      printf '%s\n' "$pid"
+      return 0
+    fi
+  fi
+  pid=$(listener_pid)
+  if [ -n "$pid" ] && is_gp_pid "$pid"; then
+    printf '%s\n' "$pid"
+    return 0
+  fi
+  return 1
+}
+
+start() {
+  command -v curl >/dev/null 2>&1 || die "curl is required"
+  command -v opencode >/dev/null 2>&1 || die "opencode is not in PATH"
+  if listening; then
+    if healthy; then
+      printf '%s\n' "$url"
+      return 0
+    fi
+    die "port $port is already in use by another service (not the gp server)"
+  fi
+  [ -r "$config" ] || die "profile not found: $config"
+  mkdir -p "$(dirname "$log_file")" || die "cannot create $(dirname "$log_file")"
+  ensure_password
+  load_password || die "cannot read $env_file"
+  OPENCODE_CONFIG="$config" OPENCODE_PASSWORD="$OPENCODE_PASSWORD" \
+    nohup opencode serve --hostname 127.0.0.1 --port "$port" \
+    >>"$log_file" 2>&1 </dev/null &
+  local pid=$!
+  disown "$pid" 2>/dev/null || true
+  printf '%s\n' "$pid" >"$pid_file" || die "cannot write $pid_file"
+  local i
+  for i in $(seq 1 100); do
+    if listening && healthy; then
+      printf '%s\n' "$url"
+      return 0
+    fi
+    if ! kill -0 "$pid" 2>/dev/null; then
+      # Another oc-gp may have won the race to bind the port; reuse its server
+      # instead of failing this client.
+      local j
+      for j in $(seq 1 10); do
+        if listening && healthy; then
+          printf '%s\n' "$url"
+          return 0
+        fi
+        sleep 0.2
+      done
+      rm -f "$pid_file"
+      die "server exited during startup; see $log_file"
+    fi
+    sleep 0.1
+  done
+  die "server did not become ready at $url; see $log_file"
+}
+
+stop() {
+  local pid
+  if ! pid=$(server_pid); then
+    rm -f "$pid_file"
+    printf 'gp server is not running\n'
+    return 0
+  fi
+  kill "$pid" 2>/dev/null || true
+  local i
+  for i in $(seq 1 50); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    die "server pid $pid did not stop"
+  fi
+  rm -f "$pid_file"
+  printf 'gp server stopped\n'
+}
+
+status() {
+  command -v curl >/dev/null 2>&1 || die "curl is required"
+  if ! listening; then
+    printf 'gp server is not running (%s)\n' "$url"
+    return 1
+  fi
+  if ! healthy; then
+    printf 'port %s is in use, but the gp server did not accept the password\n' "$port"
+    return 1
+  fi
+  local pid
+  pid=$(server_pid 2>/dev/null || true)
+  printf 'gp server is running at %s%s\n' "$url" "${pid:+ (pid $pid)}"
+}
+
+case "${1:-start}" in
+  start) start ;;
+  status) status ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  logs)
+    [ -f "$log_file" ] || die "no log yet: $log_file"
+    tail -n 50 -f "$log_file"
+    ;;
+  -h | --help | help) usage ;;
+  *) die "unknown command: $1 (use start|status|stop|restart|logs)" ;;
+esac
