@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "9d06dfa968c8be372d1a46fccefd8db28127767f",
-  "vendoredAt": "2026-12-14T10:10:38.792Z",
+  "commit": "b710a083cb83beb1ad015f6395e85e88bb693032",
+  "vendoredAt": "2026-12-14T16:48:49.263Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
@@ -12,7 +12,7 @@
     "plugin/zen-failover": {
       "source": "opencode/plugins/zen-failover",
       "target": "config/plugins/zen-failover",
-      "hash": "238069810491fb492aeadb4fd53caec4ad611a6b54a3dcf7df63a0eb7fc7063f"
+      "hash": "bde4361ad77bee29363cd798957875b22c16eed83c890d917fc3275b5dd8d00c"
     },
     "plugin/clear-session": {
       "source": "opencode/plugins/clear-session",
