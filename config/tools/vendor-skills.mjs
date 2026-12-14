@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import { homedir } from "node:os"
-import { dirname, join, relative, resolve } from "node:path"
+import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 
 // vendor-skills — the only supported way to get a plugin into this
@@ -112,14 +112,30 @@ function walk(root, base = root, acc = []) {
   return acc
 }
 
+/**
+ * The lock is written on whatever OS ran --fix, and the snapshot is deployed
+ * on another one. Git checks the tree out with CRLF on Windows and `relative`
+ * returns backslashes there, so a byte-identical tree would hash differently
+ * and read as drift. Normalize both: POSIX separators, LF line endings.
+ * Binary files (not valid UTF-8) are hashed and compared as-is.
+ */
+function normalizeBytes(buf) {
+  if (buf.includes(0)) return buf
+  const text = buf.toString("utf8")
+  if (!Buffer.from(text, "utf8").equals(buf)) return buf
+  return Buffer.from(text.replace(/\r\n/g, "\n"), "utf8")
+}
+
 function treeHash(root) {
   if (!existsSync(root)) return null
   const files = walk(root)
   const h = createHash("sha256")
   for (const file of files) {
-    h.update(file)
+    h.update(file.split(sep).join("/"))
     h.update("\0")
-    h.update(createHash("sha256").update(readFileSync(join(root, file))).digest("hex"))
+    h.update(
+      createHash("sha256").update(normalizeBytes(readFileSync(join(root, file)))).digest("hex"),
+    )
     h.update("\n")
   }
   return { hash: h.digest("hex"), files }
@@ -136,7 +152,11 @@ function diffTrees(sourceRoot, targetRoot) {
   const bSet = new Set(b.files)
   for (const f of a.files) {
     if (!bSet.has(f)) problems.push(`only in source: ${f}`)
-    else if (readFileSync(join(sourceRoot, f)).compare(readFileSync(join(targetRoot, f))) !== 0)
+    else if (
+      !normalizeBytes(readFileSync(join(sourceRoot, f))).equals(
+        normalizeBytes(readFileSync(join(targetRoot, f))),
+      )
+    )
       problems.push(`differs: ${f}`)
   }
   for (const f of b.files) if (!aSet.has(f)) problems.push(`only in snapshot: ${f}`)
@@ -267,7 +287,9 @@ for (const item of ITEMS) {
   cpSync(sourceRoot, targetRoot, {
     recursive: true,
     filter: (src) => {
-      const name = src.split("/").pop()
+      // `cpSync` hands out OS-native separators: `src.split("/")` never matches
+      // on Windows and would let node_modules/bin/obj into the snapshot.
+      const name = basename(src)
       return !IGNORED.has(name) && !IGNORED_SUFFIX.some((s) => name.endsWith(s))
     },
   })
