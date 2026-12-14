@@ -126,10 +126,10 @@ rm -rf "$TEST/data" "$TEST/state" "$TEST/cache"
 mkdir -p "$TEST/data" "$TEST/state" "$TEST/cache"
 : > "$TEST/mock.jsonl"
 : > "$TEST/plugin.log"
-ZEN_FAILOVER_MAP="mockgo/beam-free=mockds/sol" \
+ZEN_FAILOVER_MAP="mockgo/beam-free=mockds/sol#max" \
   run "t9c: freecap with a per-model override" --agent free-exec > "$TEST/t9c.out"
 grep -q "free model capped" "$TEST/plugin.log" || { echo "FAIL: cap not recorded"; exit 1; }
-grep -q "switchModel .*mockds/sol" "$TEST/plugin.log" || { echo "FAIL: override target not used"; exit 1; }
+grep -q "switchModel .*mockds/sol#max" "$TEST/plugin.log" || { echo "FAIL: override target or variant not used"; exit 1; }
 if grep -q "switchModel .*mockds/deepseek-flash" "$TEST/plugin.log"; then
   echo "FAIL: rule fallback used instead of the per-model override"; exit 1
 fi

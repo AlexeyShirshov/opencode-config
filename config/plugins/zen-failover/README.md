@@ -23,7 +23,7 @@ again.
 
 Per-model overrides: `opencode-go/gemini-4-argon` (and the older
 `-contributor` id) → `opencode/gemini-4-argon`, `opencode-go/kimi-k3` → `moonshotai/kimi-k3`,
-`opencode-go/muse-ember-1.1-free` → `opencode-go/deepseek-v4.1-flash` (the paid Go twin).
+`opencode-go/muse-ember-1.1-free` → `opencode-go/deepseek-v4.1-flash#max` (the paid Go twin at max effort).
 
 **Free models are exempt.** A model that costs nothing (every price tier is 0) or whose id ends in
 `-free` is never switched off a degraded source, a limit it hits itself never degrades the source,
@@ -87,7 +87,7 @@ untouched, and vice versa.
 | cooldown per source | `7d` (backstop); `ZEN_FAILOVER_RESET_<SOURCE>` = `5h`, `7d`, `month` |
 
 Env overrides: `ZEN_FAILOVER_RULES`, `ZEN_FAILOVER_MAP`
-(`src/model=dst/model,...`), `ZEN_FAILOVER_QUOTA_ONLY` (comma list, default
+(`src/model=dst/model[#variant],...`), `ZEN_FAILOVER_QUOTA_ONLY` (comma list, default
 `openai`), `ZEN_FAILOVER_PROBE_MS` (`0` disables), `ZEN_FAILOVER_PROBE_ON_START`,
 `ZEN_FAILOVER_PROBE_START_WAIT_MS`, `ZEN_FAILOVER_MIN_HITS`,
 `ZEN_FAILOVER_WINDOW_MS`, `ZEN_FAILOVER_RESET_<SOURCE>`, `ZEN_FAILOVER_RESET_AT`
