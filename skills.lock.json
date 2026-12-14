@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
-  "branch": "fix/zen-failover-portable-log",
-  "commit": "ffee8f61f8b2682fa3c31d83d520a5d90f8a2b3f",
-  "vendoredAt": "2026-12-14T08:17:31.876Z",
+  "branch": "main",
+  "commit": "9d06dfa968c8be372d1a46fccefd8db28127767f",
+  "vendoredAt": "2026-12-14T08:22:59.581Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
@@ -12,7 +12,7 @@
     "plugin/zen-failover": {
       "source": "opencode/plugins/zen-failover",
       "target": "config/plugins/zen-failover",
-      "hash": "b74a4da67abf1fdb606733ae0ecd73a04f118903aa4e96f7a10039c5b36ca241"
+      "hash": "238069810491fb492aeadb4fd53caec4ad611a6b54a3dcf7df63a0eb7fc7063f"
     },
     "plugin/clear-session": {
       "source": "opencode/plugins/clear-session",

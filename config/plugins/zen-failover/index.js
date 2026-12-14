@@ -25,6 +25,14 @@
 // at once. The source itself stays healthy: nothing is marked degraded, and
 // when the cap expires the free binding comes back on its own.
 //
+// A provider-side 5xx ("Upstream request failed: Endpoint is unavailable.") is
+// not a quota: the upstream behind the model is down. The runtime's retries
+// only delay the lane until its allowance is spent, so two such failures within
+// the same window move the model onto its fallback for a short window; after it
+// the binding is tried again. A free model falls back by its source rule; a
+// billed model only moves when it has its own override (ZEN_FAILOVER_MAP) —
+// one unavailable model is not an exhausted plan, and the source stays healthy.
+//
 // Sources listed in ZEN_FAILOVER_QUOTA_ONLY (default: openai) must name an
 // exhausted quota in the error text: a subscription answers a transient
 // per-minute 429 with the same status, and switching the whole server off the
@@ -46,6 +54,8 @@
 //   ZEN_FAILOVER_RULES         source=fallback rules (see above)
 //   ZEN_FAILOVER_MAP           "src/model=dst/model,..." per-model override;
 //                              it also wins for a capped free model (ember -> Go DeepSeek#max)
+//                              and is what lets a billed model move on its own
+//                              upstream outage (spark -> the free twin)
 //   ZEN_FAILOVER_QUOTA_ONLY    sources where a bare 429 is not a limit (openai)
 //   ZEN_FAILOVER_PROBE_MS      availability probe interval, 0 disables (300000)
 //   ZEN_FAILOVER_PROBE_ON_START  "0" skips the probe at process start (on)
@@ -74,6 +84,9 @@ const MODEL_MAP = parseMap(
       // Ember is a free model: it survives a degraded Go plan, but its own
       // daily cap moves it to the paid Go DeepSeek twin at max effort.
       "opencode-go/muse-ember-1.1-free=opencode-go/deepseek-v4.1-flash#max",
+      // Spark bills the Go plan, so an upstream outage must not degrade the
+      // whole source: the orchestrator moves to the free twin for the window.
+      "opencode-go/muse-spark-1.3-contributor=opencode-go/subq-savant-1.4-free",
     ].join(","),
 )
 const RESET_AT_ENV = process.env.ZEN_FAILOVER_RESET_AT
@@ -100,6 +113,9 @@ const PROBE_START_WAIT_MS = Number(process.env.ZEN_FAILOVER_PROBE_START_WAIT_MS 
 // than a burst hiccup, and the longest a cap may keep a model off the free pool.
 const FREE_CAP_MIN = Number(process.env.ZEN_FAILOVER_FREE_CAP_MIN_MS ?? 60 * 1000)
 const FREE_CAP_MAX = Number(process.env.ZEN_FAILOVER_FREE_CAP_MAX_MS ?? 24 * 60 * 60 * 1000)
+// A provider-side outage names no reset, so a free model moves to its fallback
+// for this window and is tried on the free pool again afterwards. 0 disables.
+const UPSTREAM_TTL = Number(process.env.ZEN_FAILOVER_UPSTREAM_TTL_MS ?? 5 * 60 * 1000)
 const PROBE_PROMPT = "Reply with the single word OK."
 const STORAGE_KEY = "zen-failover"
 const STORAGE_VERSION = 3
@@ -116,6 +132,7 @@ let restoreRegistration = null
 let probeTimer = null
 let probeInFlight = false
 const recentHits = new Map()
+const recentUpstream = new Map()
 // Zero-cost models are exempt from failover: degrading a subscription must not
 // take away a model that never touches its paid allowance.
 let freeModels = new Set()
@@ -189,17 +206,18 @@ function targetRef(ref) {
   return { providerID: ref.providerID, id: ref.id, ...(ref.variant ? { variant: ref.variant } : {}) }
 }
 
-/** `provider/model`, the key a free cap is stored under. */
-function freeKey(providerID, ref) {
+/** `provider/model`, the key a model-level fallback is stored under. */
+function modelKey(providerID, ref) {
   const id = modelID(ref)
   return providerID && id ? `${providerID}/${id}` : null
 }
 
 /**
- * The fallback a free model moves to while its own pool is capped. A per-model
- * override wins (`ZEN_FAILOVER_MAP`), otherwise the source rule's target applies.
- * An override may stay on the same provider (Ember -> the paid Go DeepSeek model),
- * so a capped free model does not always leave the subscription.
+ * The fallback a free model moves to while its own pool is capped or down. A
+ * per-model override wins (`ZEN_FAILOVER_MAP`), otherwise the source rule's
+ * target applies. An override may stay on the same provider (Ember -> the paid
+ * Go DeepSeek model), so a capped free model does not always leave the
+ * subscription. A billed model is only moved when an explicit override exists.
  */
 function freeFallbackFor(source, ref) {
   const id = modelID(ref)
@@ -212,13 +230,23 @@ function freeFallbackFor(source, ref) {
   return { ...targetRef(rule.fallback), id: target }
 }
 
-/** The recorded cap for this free model, while it lasts. */
+/** The recorded fallback for this model, while its window lasts. */
 function capFor(state, providerID, ref) {
-  const key = freeKey(providerID, ref)
+  const key = modelKey(providerID, ref)
   if (!key) return null
   const entry = state.free?.[key]
   if (!entry || Date.now() >= entry.until) return null
   return entry.fallback ?? null
+}
+
+/**
+ * A billed model is moved on its own only when the operator gave it a
+ * per-model override: that is the one case where a model-level outage has a
+ * sane target and must not take the whole subscription down.
+ */
+function hasModelOverride(source, ref) {
+  const key = modelKey(source, ref)
+  return Boolean(key && MODEL_MAP.has(key))
 }
 
 /** A provider that asked for at least a minute: a cap, not a burst hiccup. */
@@ -274,15 +302,27 @@ function fallbackFor(source, ref) {
 }
 
 /**
- * Where an agent or session bound to this model belongs right now: a free
- * model only moves when its own cap says so, everything else only when its
- * source is degraded.
+ * Where an agent or session bound to this model belongs right now: a recorded
+ * model-level window (a free pool's cap or one model's outage) wins; otherwise
+ * a free model stays put and a billed one follows a degraded source.
  */
 function targetFor(state, degraded, source, ref) {
   if (!source) return null
-  if (isFreeModel(source, ref)) return capFor(state, source, ref)
+  const local = capFor(state, source, ref)
+  if (local) return local
+  if (isFreeModel(source, ref)) return null
   if (!degraded.has(source)) return null
   return fallbackFor(source, ref)
+}
+
+/**
+ * A provider-side 5xx (the inference gateway reports "Upstream request
+ * failed"), as opposed to a limit the provider names. The session error keeps
+ * the provider's status, and a gateway may only expose the internal type.
+ */
+function isUpstreamError(error) {
+  if (!error) return false
+  return error.type === "provider.internal" || Number(error.status) >= 500
 }
 
 /**
@@ -309,6 +349,18 @@ function sustainedLimit(source, error) {
   const hits = (recentHits.get(source) ?? []).filter((at) => now - at < HIT_WINDOW)
   hits.push(now)
   recentHits.set(source, hits)
+  return hits.length >= MIN_HITS
+}
+
+/**
+ * A single 5xx can be a blip the runtime retries on its own; only a sustained
+ * run of upstream failures from the same free model is an outage worth moving.
+ */
+function sustainedUpstream(key) {
+  const now = Date.now()
+  const hits = (recentUpstream.get(key) ?? []).filter((at) => now - at < HIT_WINDOW)
+  hits.push(now)
+  recentUpstream.set(key, hits)
   return hits.length >= MIN_HITS
 }
 
@@ -344,13 +396,15 @@ async function loadState(ctx) {
     return { version: STORAGE_VERSION, sources: {}, free: {} }
   }
   if (state.version !== STORAGE_VERSION) {
-    // v2 knew only degraded sources; free-model caps are additive, so an
+    // v2 knew only degraded sources; model-level fallbacks are additive, so an
     // existing degraded state keeps working across the upgrade.
     if (state.version === 2) {
       return { ...state, version: STORAGE_VERSION, free: state.free ?? {} }
     }
     return { version: STORAGE_VERSION, sources: {}, free: {} }
   }
+  // `free` keeps its historic name: it holds every model-level window, both a
+  // free pool's cap and a billed model's upstream outage.
   if (!state.free) state.free = {}
   return state
 }
@@ -369,6 +423,16 @@ function track(map, session, source) {
   if (session?.model?.providerID === source && !map[session.id]) {
     const id = modelID(session.model)
     map[session.id] = { id, providerID: source, variant: session.model.variant }
+  }
+}
+
+async function switchSession(ctx, sessionID, model, target) {
+  if (!target) return
+  try {
+    await ctx.session.switchModel({ sessionID, model: target })
+    log(`switchModel ${sessionID}: ${modelLabel(model)} -> ${modelLabel(target)}`)
+  } catch (error) {
+    debug(`switchModel ${sessionID} failed: ${error?.message ?? error}`)
   }
 }
 
@@ -433,29 +497,57 @@ async function ensureDegraded(ctx, source, sessionID, model) {
 }
 
 /**
- * Record that a free model's own pool refused it until the provider's reset,
- * so agents and sessions bound to it move to the source's fallback. The source
- * is not degraded: its paid allowance was never touched, and when the cap
- * expires the free binding returns on its own.
+ * Record a temporary fallback for one model, so agents and sessions bound to
+ * it move there. The source is not degraded: its paid allowance was never
+ * touched, and when the window expires the original binding returns on its
+ * own. An existing longer window is never shortened.
  */
-async function ensureFreeCapped(ctx, source, model, error) {
-  const duration = capDuration(error)
-  if (duration === null) return null
+async function recordModelFallback(ctx, source, model, until, reason) {
   const fallback = freeFallbackFor(source, model)
-  const key = freeKey(source, model)
+  const key = modelKey(source, model)
   if (!fallback || !key) return null
   const state = await loadState(ctx)
-  const until = Date.now() + duration
   const existing = state.free[key]
   if (existing && existing.until >= until && existing.fallback) return existing.fallback
-  state.free[key] = { until, cappedAt: Date.now(), fallback }
+  state.free[key] = { until, cappedAt: Date.now(), fallback, reason }
   await saveState(ctx, state)
   log(
-    `free model capped: ${key} until ${new Date(until).toISOString()} -> ` +
+    `model ${reason}: ${key} until ${new Date(until).toISOString()} -> ` +
       `${modelLabel(fallback)}`,
   )
   await registerTransforms(ctx)
   return fallback
+}
+
+/** A free model's own pool refused it until the provider's reset. */
+async function ensureFreeCapped(ctx, source, model, error) {
+  const duration = capDuration(error)
+  if (duration === null) return null
+  return recordModelFallback(ctx, source, model, Date.now() + duration, "capped")
+}
+
+/**
+ * The upstream behind a model is unavailable. The provider names no reset, so
+ * the binding returns after a short window instead of a quota reset.
+ */
+async function ensureModelUnavailable(ctx, source, model) {
+  return recordModelFallback(
+    ctx,
+    source,
+    model,
+    Date.now() + UPSTREAM_TTL,
+    "upstream unavailable",
+  )
+}
+
+/**
+ * Live model-level windows: a free pool's cap or one model's upstream outage.
+ * Returned as `[key, entry]` pairs, the shape `state.free` is stored in.
+ */
+function liveWindows(state) {
+  return Object.entries(state.free ?? {}).filter(
+    ([, entry]) => entry.until > Date.now() && entry.fallback,
+  )
 }
 
 async function registerTransforms(ctx) {
@@ -478,10 +570,8 @@ async function registerTransforms(ctx) {
   const degraded = new Set(
     Object.keys(state.sources).filter((source) => RULES.has(source)),
   )
-  const capped = Object.entries(state.free ?? {}).filter(
-    ([, entry]) => entry.until > Date.now() && entry.fallback,
-  )
-  if (degraded.size === 0 && capped.length === 0) {
+  const windows = liveWindows(state)
+  if (degraded.size === 0 && windows.length === 0) {
     stopProbes()
     await ctx.agent.reload()
     await ctx.model.reload()
@@ -508,7 +598,7 @@ async function registerTransforms(ctx) {
   await ctx.agent.reload()
   await ctx.model.reload()
   const scope = [...degraded]
-  if (capped.length > 0) scope.push(`free caps: ${capped.map(([key]) => key).join(",")}`)
+  if (windows.length > 0) scope.push(`model fallbacks: ${windows.map(([key]) => key).join(",")}`)
   log(`transforms registered for ${scope.join("; ")}`)
   if (DEBUG) {
     try {
@@ -720,7 +810,7 @@ async function resetIfExpired(ctx) {
   for (const [key, entry] of Object.entries(state.free ?? {})) {
     if (Date.now() < entry.until) continue
     delete state.free[key]
-    log(`free model cap lifted: ${key}`)
+    log(`model fallback lifted: ${key} (${entry.reason ?? "capped"})`)
     changed = true
   }
   if (changed) {
@@ -739,15 +829,22 @@ export default {
     await loadFreeModels(ctx)
     await resetIfExpired(ctx)
     const state = await loadState(ctx)
-    if (Object.keys(state.sources).length > 0) {
+    const resumed = Object.keys(state.sources)
+    const resumedWindows = liveWindows(state)
+    if (resumed.length > 0 || resumedWindows.length > 0) {
       await registerTransforms(ctx)
-      log(
-        `resumed degraded state: ${Object.entries(state.sources)
-          .map(([source, entry]) => `${source} until ${new Date(entry.resetAt).toISOString()}`)
-          .join(", ")}`,
-      )
+      if (resumed.length > 0) {
+        log(
+          `resumed degraded state: ${Object.entries(state.sources)
+            .map(([source, entry]) => `${source} until ${new Date(entry.resetAt).toISOString()}`)
+            .join(", ")}`,
+        )
+      }
+      if (resumedWindows.length > 0) {
+        log(`resumed model fallbacks: ${resumedWindows.map(([key]) => key).join(",")}`)
+      }
       await startProbes(ctx)
-      if (PROBE_ON_START) {
+      if (resumed.length > 0 && PROBE_ON_START) {
         // Start probing right away, but never stall startup on a slow provider:
         // the probe keeps running in the background and the timer retries it.
         await Promise.race([
@@ -762,7 +859,7 @@ export default {
       if (refreshed) return
       refreshed = true
       const current = await loadState(ctx)
-      if (Object.keys(current.sources).length > 0) {
+      if (Object.keys(current.sources).length > 0 || liveWindows(current).length > 0) {
         await registerTransforms(ctx)
         log("refreshed transforms after config load")
       }
@@ -790,31 +887,57 @@ export default {
           `attempt=${event?.attempt} type=${event?.error?.type} message=${event?.error?.message}`,
       )
       if (!source || !RULES.has(source)) return
-      if (isFreeModel(source, model)) {
-        // A free model's own cap must not take the paid plan down with it:
-        // the source's allowance is untouched. Waiting out the provider's
-        // retry-after (the runtime honours up to 15 minutes per attempt) would
-        // stall the whole lane, so move just this session to the source's
-        // fallback and continue the turn immediately.
+      const free = isFreeModel(source, model)
+      const upstream = isUpstreamError(event.error)
+      if (free || (upstream && hasModelOverride(source, model))) {
+        // A model's own cap or dead upstream must not take the paid plan down
+        // with it: the source's allowance is untouched. Waiting out the
+        // provider's retry-after (the runtime honours up to 15 minutes per
+        // attempt) would stall the whole lane, so move just this session to
+        // the model's fallback and continue the turn immediately.
         try {
+          if (upstream) {
+            if (!(Number.isFinite(UPSTREAM_TTL) && UPSTREAM_TTL > 0)) {
+              debug(`upstream error ${source}/${model?.id}: outage fallback disabled`)
+              return
+            }
+            // The upstream behind the model is down. Retrying it spends the
+            // runtime's whole allowance and still fails, so a sustained run of
+            // 5xx marks a short outage and moves the session at once.
+            const key = modelKey(source, model)
+            if (!key || !sustainedUpstream(key)) {
+              debug(
+                `upstream error ${source}/${model?.id}: ` +
+                  `below ${MIN_HITS}/${HIT_WINDOW}ms; retrying`,
+              )
+              return
+            }
+            recentUpstream.delete(key)
+            const target = await ensureModelUnavailable(ctx, source, model)
+            if (!target) {
+              debug(`upstream error ${key}: no per-model fallback`)
+              return
+            }
+            await switchSession(ctx, event.sessionID, model, target)
+            if (event.attempt <= 10) event.decision = { retry: true, delay: 0 }
+            return
+          }
           const target = await ensureFreeCapped(ctx, source, model, event.error)
           if (!target) {
             debug(`limit hit ${source}/${model?.id}: free model, no cap signal; not degrading`)
             return
           }
-          try {
-            await ctx.session.switchModel({ sessionID: event.sessionID, model: target })
-            log(
-              `switchModel ${event.sessionID}: ${modelLabel(model)} -> ` +
-                `${modelLabel(target)}`,
-            )
-          } catch (error) {
-            debug(`switchModel ${event.sessionID} failed: ${error?.message ?? error}`)
-          }
+          await switchSession(ctx, event.sessionID, model, target)
           if (event.attempt <= 5) event.decision = { retry: true, delay: 0 }
         } catch (error) {
-          log(`free cap failed: ${error?.stack ?? error}`)
+          log(`model failover failed: ${error?.stack ?? error}`)
         }
+        return
+      }
+      if (upstream) {
+        // A billed model without an override has no sane model-level target,
+        // and one dead model is not an exhausted plan: leave the source alone.
+        debug(`upstream error ${source}/${model?.id}: no per-model override; not switching`)
         return
       }
       if (!isLimitError(source, event.error)) return
