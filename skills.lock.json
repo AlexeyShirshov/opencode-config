@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "main",
-  "commit": "b710a083cb83beb1ad015f6395e85e88bb693032",
-  "vendoredAt": "2026-12-14T16:48:49.263Z",
+  "commit": "cf880e479679dcb90d9e2193951b4146ac7be8b6",
+  "vendoredAt": "2026-12-15T17:05:43.415Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
