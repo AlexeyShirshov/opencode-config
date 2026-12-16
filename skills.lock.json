@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
-  "branch": "main",
-  "commit": "c7499845650307ff4a19cc3dcd2973c18ab2249d",
-  "vendoredAt": "2026-12-16T05:07:00.452Z",
+  "branch": "fix/zen-failover-ember-chain",
+  "commit": "be1d2ff259b84f09721f3534a6267a6d27220741",
+  "vendoredAt": "2026-12-16T10:11:27.402Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
@@ -12,7 +12,7 @@
     "plugin/zen-failover": {
       "source": "opencode/plugins/zen-failover",
       "target": "config/plugins/zen-failover",
-      "hash": "bde4361ad77bee29363cd798957875b22c16eed83c890d917fc3275b5dd8d00c"
+      "hash": "2a3855b6c7e38b877a10f415ec107b423da6d6b9edffd6c89b3b4f122ab9e97b"
     },
     "plugin/clear-session": {
       "source": "opencode/plugins/clear-session",
