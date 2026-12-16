@@ -15,9 +15,9 @@
     // расходует лимит подписки быстрее.
     "-opencode.provider.openai-context-caps"
   ],
-  // ChatGPT OAuth: явные модели обходят устаревший fallbackModels в OpenCode 2.3.0.
-  // Доступ подписки проверен запросами; лимиты и effort — из models.dev.
   "providers": {
+    // ChatGPT OAuth: явные модели обходят устаревший fallbackModels в OpenCode 2.3.0.
+    // Доступ подписки проверен запросами; лимиты и effort — из models.dev.
     "openai": {
       "models": {
         "gpt-6.2-sol": {
@@ -53,6 +53,13 @@
             }
           },
           "limit": { "context": 1050000, "input": 922000, "output": 128000 }
+        }
+      }
+    },
+    "opencode": {
+      "models": {
+        "muse-ember-1.1-free": {
+          "name": "Muse Ember 1.1"
         }
       }
     }
