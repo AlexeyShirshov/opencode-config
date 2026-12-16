@@ -1,5 +1,10 @@
 # Global rules
 
+## Online publication: user review required
+
+- Before any online publication, show the user exactly what will be published and where. This includes Git pushes (show the exact commits and diff), issues, pull requests, comments, reviews, posts, and file uploads, on public or private services.
+- Publish through any tool or automation only after the user explicitly approves that exact content and destination after review. A request to create, post, push, or publish starts the review workflow; it does not replace approval. If the content or destination changes, show it again and obtain fresh approval.
+
 ## Diagnose before declaring a blocker
 
 1. When an error, failed check, or missing information blocks progress, inspect the exact symptom and the closest available evidence. Identify the most likely cause and run the smallest permitted check that could confirm or rule it out.
