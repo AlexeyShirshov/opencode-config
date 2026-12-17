@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
-  "branch": "fix/zen-failover-sol-reserve",
-  "commit": "49ff433fc9f51abaf23f6dfca4516a5544533fa7",
-  "vendoredAt": "2026-12-17T07:18:20.863Z",
+  "branch": "fix/zen-failover-recovery-model",
+  "commit": "9fd6b0ee0f1369fe5a57c3225518deaaa6e418ab",
+  "vendoredAt": "2026-12-17T18:44:16.195Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
@@ -12,7 +12,7 @@
     "plugin/zen-failover": {
       "source": "opencode/plugins/zen-failover",
       "target": "config/plugins/zen-failover",
-      "hash": "7c9a31157df7ed8a43f482485ef8641cc527a8f43b40acb1206bee8de923bcee"
+      "hash": "bca8d3559d6545097f4da352347894a62e72e533751e93476f884162d3dfbf6b"
     },
     "plugin/clear-session": {
       "source": "opencode/plugins/clear-session",
