@@ -25,7 +25,7 @@
   // (проектный конфиг мержится после профиля).
   "agent": {
     "architect": { "model": "openai/gpt-6.3-astra" },
-    "coder": { "model": "opencode/muse-ember-1.1-free", "variant": "max" },
+    "coder": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
 
     "scout": { "model": "openai/gpt-6-luna" }
   },

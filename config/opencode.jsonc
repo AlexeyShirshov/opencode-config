@@ -55,13 +55,6 @@
           "limit": { "context": 1050000, "input": 922000, "output": 128000 }
         }
       }
-    },
-    "opencode": {
-      "models": {
-        "muse-ember-1.1-free": {
-          "name": "Muse Ember 1.1"
-        }
-      }
     }
   },
   "agents": {
