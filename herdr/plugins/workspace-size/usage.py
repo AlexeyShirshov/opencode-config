@@ -14,6 +14,9 @@ SOURCE = "local.workspace-size"
 TOKEN = "disk_size"
 RAM_TOKEN = "agent_ram"
 CPU_TOKEN = "agent_cpu"
+DISK_GLYPH = "\uf0a0"  # nf-fa-hard_drive
+RAM_GLYPH = "\U000F035B"  # nf-md-memory
+CPU_GLYPH = "\uf4bc"  # nf-oct-cpu
 COMMAND_ERRORS = (OSError, ValueError, RuntimeError, subprocess.SubprocessError)
 SHELLS = {"bash", "dash", "fish", "ksh", "nu", "sh", "tcsh", "zsh"}
 
@@ -81,7 +84,7 @@ def refresh(only_workspace=None, scope="all"):
         if directory and directory not in sizes:
             sizes[directory] = measure_workspace(directory)
         size = sizes.get(directory)
-        token_args = ["--token", f"{TOKEN}={size}"] if size else ["--clear-token", TOKEN]
+        token_args = ["--token", f"{TOKEN}={DISK_GLYPH} {size}"] if size else ["--clear-token", TOKEN]
         try:
             herdr(
                 "workspace", "report-metadata", workspace_id,
@@ -95,7 +98,7 @@ def refresh(only_workspace=None, scope="all"):
 
 
 def gibibytes(byte_count):
-    return f"{byte_count / (1024 ** 3):.1f} GiB"
+    return f"{byte_count / (1024 ** 3):.1f}G"
 
 
 def vertical_bar(pct):
@@ -305,7 +308,8 @@ def refresh_agent_usage():
                 ram = gibibytes(resident)
             else:
                 ram = f"{resident / 1024 ** 2:.0f} MiB"
-        usage = f"{cpu[pane_id]:.0f}%" if pane_id in cpu else None
+            ram = f"{RAM_GLYPH} {ram}"
+        usage = f"{CPU_GLYPH} {cpu[pane_id]:.0f}%" if pane_id in cpu else None
         token_args = []
         for token, value in ((RAM_TOKEN, ram), (CPU_TOKEN, usage)):
             if value is not None:
