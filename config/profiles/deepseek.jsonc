@@ -37,7 +37,7 @@
   // теряется при следующем sync.
   "agent": {
     "pdca-planner": { "model": "openai/gpt-6.2-sol", "variant": "max" },
-    "pdca-check": { "model": "openai/gpt-6.1-terra", "variant": "max" },
+    "pdca-check": { "model": "openai/gpt-6.2-sol", "variant": "medium" },
     "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
     "pdca-executor": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
