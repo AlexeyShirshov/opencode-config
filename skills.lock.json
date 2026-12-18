@@ -1,8 +1,8 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
-  "branch": "fix/zen-failover-recovery-model",
-  "commit": "9fd6b0ee0f1369fe5a57c3225518deaaa6e418ab",
-  "vendoredAt": "2026-12-17T18:44:16.195Z",
+  "branch": "main",
+  "commit": "f196e4fe88b0def3263601a667abc10c4d1ccc6a",
+  "vendoredAt": "2026-12-18T06:25:49.280Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
