@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "keybindings": {
+    "refresh_all": null
+  },
+  "ui": {
+    "width": 34,
+    "symbols": "unicode",
+    "panel_initial_state": "expanded",
+    "provider_initial_state": "collapsed"
+  },
+  "refresh": {
+    "mode": "automatic",
+    "interval_ms": 300000,
+    "timeout_ms": 15000,
+    "stale_after_ms": 600000
+  },
+  "providers": {
+    "openai": { "options": { "web_session_file": true } },
+    "opencode-go": {}
+  }
+}

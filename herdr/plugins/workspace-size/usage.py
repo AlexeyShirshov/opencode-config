@@ -98,6 +98,20 @@ def gibibytes(byte_count):
     return f"{byte_count / (1024 ** 3):.1f} GiB"
 
 
+def vertical_bar(pct):
+    levels = "░▁▂▃▄▅▆▇█"
+    return levels[int(max(0, min(100, pct)) * 8 / 100 + 0.5)]
+
+
+def status_indicator(pct):
+    glyph = vertical_bar(pct)
+    # Herdr reruns host-status every 5s; alternate the glyph to simulate blinking above 95%.
+    if pct > 95 and int(time.time() // 5) % 2 == 0:
+        glyph = "░"
+    color = "32" if pct <= 75 else "33" if pct <= 90 else "31"
+    return f"\033[{color}m{glyph}\033[0m"
+
+
 def process_children():
     result = subprocess.run(
         ["ps", "-e", "-o", "pid=,ppid="],
@@ -310,8 +324,9 @@ def refresh_agent_usage():
     return int(failed)
 
 
-def host_status():
+def host_usage():
     disk = os.statvfs(Path.home())
+    disk_total = disk.f_blocks * disk.f_frsize
     disk_used = (disk.f_blocks - disk.f_bfree) * disk.f_frsize
     memory = {}
     for line in Path("/proc/meminfo").read_text().splitlines():
@@ -319,7 +334,14 @@ def host_status():
         if key in ("MemTotal", "MemAvailable"):
             memory[key] = int(value.split()[0]) * 1024
     ram_used = memory["MemTotal"] - memory["MemAvailable"]
-    print(f"Disk {gibibytes(disk_used)} · RAM {gibibytes(ram_used)}")
+    disk_pct = disk_used * 100 / disk_total if disk_total else 0
+    ram_pct = ram_used * 100 / memory["MemTotal"] if memory["MemTotal"] else 0
+    return disk_used, disk_pct, ram_used, ram_pct
+
+
+def host_status():
+    disk_used, disk_pct, ram_used, ram_pct = host_usage()
+    print(f"Disk {gibibytes(disk_used)} ({disk_pct:.0f}%) {status_indicator(disk_pct)} · RAM {gibibytes(ram_used)} ({ram_pct:.0f}%) {status_indicator(ram_pct)}")
 
 
 def main():
