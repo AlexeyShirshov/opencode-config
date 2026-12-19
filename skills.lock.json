@@ -1,13 +1,13 @@
 {
   "source": "github.com/AlexeyShirshov/skills",
-  "branch": "main",
-  "commit": "f196e4fe88b0def3263601a667abc10c4d1ccc6a",
-  "vendoredAt": "2026-12-18T06:25:49.280Z",
+  "branch": "feat/git-status-clickable-sync",
+  "commit": "4f3a5056fb2167e3f6b294435967f3a5caaa85f6",
+  "vendoredAt": "2026-12-19T05:47:34.353Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
       "target": "config/plugins/git-status",
-      "hash": "d9eb1af8a8cb0e4867d4ddbd0ea90c69ebb323ea9daf449ba270501a4a232a5b"
+      "hash": "1728aa5829394a7895151494ebdc195aa9f395c98aa35d7974b51ced02478e8f"
     },
     "plugin/zen-failover": {
       "source": "opencode/plugins/zen-failover",
