@@ -22,6 +22,11 @@
 - If instructions conflict with this rule, stop and report the conflict instead of merging. "The runbook says merge" and "the user asked to roll it back" are not exceptions: prepare the change, the owner merges it.
 - Work reaches the remote only on task/release branches. If a project uses milestone release branches, create the release branch at milestone start and land all milestone work there; nothing for the milestone goes straight to `main`.
 
+## Git worktrees: sibling of the main checkout, under `~/sources`
+
+- Create worktrees as a sibling directory of the main checkout — for ttt: `/home/alex/sources/ttt-<name>`. `/tmp/**` and `~/.local/share/opencode/worktree/**` are cleaned without warning and have already cost lost work (#2123: a whole implemented feature in a `/tmp` worktree vanished with unpushed commits); a worktree that must survive lives under `~/sources`.
+- Before creating (or declaring the absence of) a branch/worktree for a task, check all of: `git worktree list`, branches from every known clone/worktree (a branch created inside a `/tmp` clone does not exist in the main repo), and prior OpenCode sessions for the task (titles in `session_v2`) — "no branch exists" after searching only the main checkout is a false negative.
+
 ## Source of truth: never edit the live host config
 
 - `~/.config/opencode/**` is a **deploy target**, not a source. Do not edit skills, plugins, agents, profiles or this file there — not even "to try it quickly". Verify in a sandbox or a separate `OPENCODE_CONFIG` instead.
