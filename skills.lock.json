@@ -2,7 +2,7 @@
   "source": "github.com/AlexeyShirshov/skills",
   "branch": "feat/git-status-clickable-sync",
   "commit": "a316ed61d3f5da779226e8d0ecf58779b8248c5d",
-  "vendoredAt": "2026-12-19T06:23:10.227Z",
+  "vendoredAt": "2026-12-23T08:51:19.436Z",
   "items": {
     "plugin/git-status": {
       "source": "opencode/plugins/git-status",
