@@ -153,7 +153,7 @@ oc-gp() {
 # `-c` (продолжить последнюю) не используем —
 # на пустом проекте он даёт "Unexpected server error" из placeholder sessionID "dummy".
 # Резерв Muse Ember 1.1 — Go DeepSeek; резерв Go — Sol low.
-# Spark уходит на бесплатный SubQ.
+# Оркестратор на бесплатном SubQ; его резерв — Muse Ember.
 # ZEN_FAILOVER_RESET_OPENCODE_GO: месячная квота Go выбирается целиком и восстанавливается
 # не через неделю, а в дату продления подписки (Console: 17 ноября 18:24Z). Плагин знает
 # только относительный срок, поэтому ставим 14d — с запасом вперёд: недобор хуже перебора,
@@ -168,7 +168,7 @@ oc-ds() {
   OPENCODE_CONFIG="$HOME/.config/opencode/profiles/deepseek.jsonc" \
     OPENCODE_HERDR_RESUME_ARGV='["bash","-ic","oc-ds \"$@\"","--"]' \
     ZEN_FAILOVER_RULES='opencode-go=openai/gpt-6.2-sol#low;openai=opencode/<id>' \
-    ZEN_FAILOVER_MAP='opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash,opencode-go/muse-spark-1.3-contributor=opencode-go/subq-savant-1.4-free' \
+    ZEN_FAILOVER_MAP='opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash,opencode-go/subq-savant-1.4-free=opencode-go/muse-ember-1.1' \
     ZEN_FAILOVER_RESET_OPENCODE_GO=14d \
     opencode "$@"
 }
