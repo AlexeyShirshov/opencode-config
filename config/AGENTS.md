@@ -22,10 +22,13 @@
 - If instructions conflict with this rule, stop and report the conflict instead of merging. "The runbook says merge" and "the user asked to roll it back" are not exceptions: prepare the change, the owner merges it.
 - Work reaches the remote only on task/release branches. If a project uses milestone release branches, create the release branch at milestone start and land all milestone work there; nothing for the milestone goes straight to `main`.
 
-## Git worktrees: sibling of the main checkout, under `~/sources`
+## GitHub issue status: GraphQL, not labels or Projects
 
-- Create worktrees as a sibling directory of the main checkout — for ttt: `/home/alex/sources/ttt-<name>`. `/tmp/**` and `~/.local/share/opencode/worktree/**` are cleaned without warning and have already cost lost work (#2123: a whole implemented feature in a `/tmp` worktree vanished with unpushed commits); a worktree that must survive lives under `~/sources`.
-- Before creating (or declaring the absence of) a branch/worktree for a task, check all of: `git worktree list`, branches from every known clone/worktree (a branch created inside a `/tmp` clone does not exist in the main repo), and prior OpenCode sessions for the task (titles in `session_v2`) — "no branch exists" after searching only the main checkout is a false negative.
+- An issue's status is `Issue.status: PlanningStatus { id name category }`; `category: PlanningStatusCategory { key name state stateReason }` is an object, not an enum — its `key` values are repository data, not schema constants.
+- List the repo's statuses before setting any: `repository { planningStatuses(first:50) { nodes { id name category { key name state stateReason } } } }`. Never guess ids or keys.
+- Category keys seen in `AlexeyShirshov/nextorm` (re-query, other repos may differ): `backlog` (Draft, Backlog), `planned` (Todo), `started` (In progress, In review), `completed` (Done), `not_planned` (Not planned), `duplicate` (Duplicate). `In review` is a status **name** inside category `started` — there is no category key `inreview`.
+- Set it with `mutation setIssueStatus(input:{issueId, statusId})` using the status node's `id` from `planningStatuses` (by status name), then read back `issue { status { id name category { key name } } }` to verify. The plain `repo` scope suffices; do not ask for `project` scope — this is not Projects v2.
+- Never emulate status with labels (`inreview`, `category:inreview`, `category.key=inreview`, …) — labels are unrelated legacy markers.
 
 ## Source of truth: never edit the live host config
 
