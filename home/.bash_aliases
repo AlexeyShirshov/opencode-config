@@ -168,7 +168,7 @@ oc-ds() {
   OPENCODE_CONFIG="$HOME/.config/opencode/profiles/deepseek.jsonc" \
     OPENCODE_HERDR_RESUME_ARGV='["bash","-ic","oc-ds \"$@\"","--"]' \
     ZEN_FAILOVER_RULES='opencode-go=openai/gpt-6.2-sol#low;openai=opencode/<id>' \
-    ZEN_FAILOVER_MAP='opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash,opencode-go/subq-savant-1.4-free=opencode-go/muse-ember-1.1' \
+    ZEN_FAILOVER_MAP='opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash' \
     ZEN_FAILOVER_RESET_OPENCODE_GO=14d \
     opencode "$@"
 }
