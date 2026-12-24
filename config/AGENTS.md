@@ -26,8 +26,9 @@
 
 - An issue's status is `Issue.status: PlanningStatus { id name category }`; `category: PlanningStatusCategory { key name state stateReason }` is an object, not an enum — its `key` values are repository data, not schema constants.
 - List the repo's statuses before setting any: `repository { planningStatuses(first:50) { nodes { id name category { key name state stateReason } } } }`. Never guess ids or keys.
-- Category keys seen in `AlexeyShirshov/nextorm` (re-query, other repos may differ): `backlog` (Draft, Backlog), `planned` (Todo), `started` (In progress, In review), `completed` (Done), `not_planned` (Not planned), `duplicate` (Duplicate). `In review` is a status **name** inside category `started` — there is no category key `inreview`.
+- Category keys seen (re-query per repository): `backlog` (Draft, Backlog), `planned` (Todo), `started` (In progress, In review), `completed` (Done), `not_planned` (Not planned), `duplicate` (Duplicate). `In review` is a status **name** inside category `started` — there is no category key `inreview`.
 - Set it with `mutation setIssueStatus(input:{issueId, statusId})` using the status node's `id` from `planningStatuses` (by status name), then read back `issue { status { id name category { key name } } }` to verify. The plain `repo` scope suffices; do not ask for `project` scope — this is not Projects v2.
+- When work on an issue starts, set the `started` status (`In progress`); when the work is finished and handed over, set the `In review` status.
 - Never emulate status with labels (`inreview`, `category:inreview`, `category.key=inreview`, …) — labels are unrelated legacy markers.
 
 ## Source of truth: never edit the live host config
