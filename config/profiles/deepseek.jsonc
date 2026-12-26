@@ -26,7 +26,7 @@
   "default_agent": "build",
 
   // ── Привязка ролей к моделям (сами роли — в общих `agents/*.md`: только prompt/permission) ──
-  // PLAN, CHECK, эскалация и исполнение (`pdca-executor`) идут через ChatGPT, оркестрация и `coder` — через Muse Ember.
+  // Роли PDCA идут через ChatGPT, `coder` — через Muse Ember.
   // Beam ограничен дневной квотой; цель fallback зависит от правил zen-failover.
   // При квотной ошибке openai zen-failover может переключить на платный Console;
   // истечение токена (401) само по себе такого переключения не гарантирует.
@@ -37,7 +37,7 @@
   // теряется при следующем sync.
   "agent": {
     "pdca-planner": { "model": "openai/gpt-6.2-sol", "variant": "max" },
-    "pdca-check": { "model": "openai/gpt-6.2-sol", "variant": "medium" },
+    "pdca-check": { "model": "openai/gpt-6.2-sol", "variant": "high" },
     "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
     "pdca-executor": { "model": "openai/gpt-6.2-sol", "variant": "low" },
@@ -46,7 +46,7 @@
 
     "scout": { "model": "openai/gpt-6-luna" },
     "pdca-scout": { "model": "openai/gpt-6-luna" },
-    "pdca-orchestrator": { "model": "opencode-go/muse-ember-1.1", "variant": "max" }
+    "pdca-orchestrator": { "model": "openai/gpt-6.2-sol", "variant": "medium" }
   },
 
   // Скиллов в снимке нет: `pdca*` на хосте — пользовательская установка извне
