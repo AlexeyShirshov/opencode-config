@@ -21,8 +21,19 @@ COMMAND_ERRORS = (OSError, ValueError, RuntimeError, subprocess.SubprocessError)
 SHELLS = {"bash", "dash", "fish", "ksh", "nu", "sh", "tcsh", "zsh"}
 
 
-def herdr(*args, raw=False):
+def herdr_binary():
     binary = os.environ.get("HERDR_BIN_PATH") or "herdr"
+    if binary.endswith(" (deleted)"):
+        binary = binary[: -len(" (deleted)")]
+    # A stale HERDR_BIN_PATH (server binary cleaned/rebuilt elsewhere)
+    # must not kill every report: fall back to herdr on PATH.
+    if "/" in binary and not Path(binary).is_file():
+        return "herdr"
+    return binary
+
+
+def herdr(*args, raw=False):
+    binary = herdr_binary()
     result = subprocess.run(
         [binary, *args], capture_output=True, text=True, timeout=5, check=False
     )
