@@ -26,7 +26,8 @@
   "default_agent": "build",
 
   // ── Привязка ролей к моделям (сами роли — в общих `agents/*.md`: только prompt/permission) ──
-  // `pdca-executor`, `pdca-orchestrator` и `coder` идут через Muse Ember; остальные роли PDCA — через ChatGPT.
+  // `pdca-executor` — Beam Contributor (фолбэк: Muse Ember, затем Go DeepSeek);
+  // `pdca-orchestrator` и `coder` — через Muse Ember; остальные роли PDCA — через ChatGPT.
   // Beam ограничен дневной квотой; цель fallback зависит от правил zen-failover.
   // При квотной ошибке openai zen-failover может переключить на платный Console;
   // истечение токена (401) само по себе такого переключения не гарантирует.
@@ -40,7 +41,7 @@
     "pdca-check": { "model": "openai/gpt-6.2-sol", "variant": "high" },
     "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
-    "pdca-executor": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
+    "pdca-executor": { "model": "opencode-go/beam-contributor", "variant": "max" },
     "architect": { "model": "openai/gpt-6.3-astra" },
     "coder": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
 
