@@ -316,12 +316,12 @@ launch_one() {
     set +e
     [[ -n $CONFIG_RESOLVED ]] && export OPENCODE_CONFIG="$CONFIG_RESOLVED"
     # deepseek: общий резерв Go — Sol low, как в oc-ds.
-    # Тот же резерв для Go Ember, что в oc-ds.
+    # Та же цепочка резервов, что в oc-ds: Beam Contributor -> Muse Ember -> Go DeepSeek.
     # Месячная квота Go восстанавливается 17.11 (Console), а не через дефолтные 7 дней:
     # 14d — запас вперёд, точный возврат даёт проба плагина (раз в 5 минут).
     if [[ "$CONFIG_RESOLVED" == *deepseek.jsonc ]]; then
       export ZEN_FAILOVER_RULES="opencode-go=openai/gpt-6.2-sol#low;openai=opencode/<id>"
-      export ZEN_FAILOVER_MAP="opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash"
+      export ZEN_FAILOVER_MAP="opencode-go/beam-contributor=opencode-go/muse-ember-1.1#max,opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash#max"
       export ZEN_FAILOVER_RESET_OPENCODE_GO=14d
     fi
     export PDCA_FLEET_RUN="$RUN_ID" PDCA_FLEET_NAME="$name"
