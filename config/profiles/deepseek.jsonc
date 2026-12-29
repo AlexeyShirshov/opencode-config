@@ -12,8 +12,8 @@
   // (решения PLAN `pdca-planner` и Triage CHECK `pdca-check` — medium-тир, «руки»/сбор — cheap,
   // `pdca-security-auditor` — medium, `pdca-escalate` — strong). Субагенты целиком живут
   // в общих `agents/*.md`.
-  // Дефолт интерактивных сессий и агентов без привязки — бесплатный Beam.
-  "model": "opencode-go/beam-free",
+  // Дефолтная модель — Muse Ember; вариант стартового агента задан в agent.build.
+  "model": "opencode-go/muse-ember-1.1",
 
   // Служебные задачи (заголовки/резюме) — Luna: вызовы неинтерактивные, поэтому самая
   // дешёвая по квоте модель подписки.
@@ -26,9 +26,6 @@
   "default_agent": "build",
 
   // ── Привязка ролей к моделям (сами роли — в общих `agents/*.md`: только prompt/permission) ──
-  // `pdca-executor` — Beam Contributor (фолбэк: Muse Ember, затем Go DeepSeek);
-  // `pdca-orchestrator` и `coder` — через Muse Ember; остальные роли PDCA — через ChatGPT.
-  // Beam ограничен дневной квотой; цель fallback зависит от правил zen-failover.
   // При квотной ошибке openai zen-failover может переключить на платный Console;
   // истечение токена (401) само по себе такого переключения не гарантирует.
   // Конкретные id — только здесь и в `model`/`small_model`;
@@ -37,17 +34,18 @@
   // (`bun config/tools/sync-profiles.mjs --fix`): правка только в installed-копии
   // теряется при следующем sync.
   "agent": {
+    "build": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
     "pdca-planner": { "model": "openai/gpt-6.2-sol", "variant": "max" },
     "pdca-check": { "model": "openai/gpt-6.2-sol", "variant": "high" },
     "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
-    "pdca-executor": { "model": "opencode-go/beam-contributor", "variant": "max" },
+    "pdca-executor": { "model": "openai/gpt-6.2-sol", "variant": "low" },
     "architect": { "model": "openai/gpt-6.3-astra" },
-    "coder": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
+    "coder": { "model": "openai/gpt-6.2-sol", "variant": "low" },
 
     "scout": { "model": "openai/gpt-6-luna" },
     "pdca-scout": { "model": "openai/gpt-6-luna" },
-    "pdca-orchestrator": { "model": "opencode-go/muse-ember-1.1", "variant": "max" }
+    "pdca-orchestrator": { "model": "openai/gpt-6.2-sol", "variant": "medium" }
   },
 
   // Скиллов в снимке нет: `pdca*` на хосте — пользовательская установка извне
