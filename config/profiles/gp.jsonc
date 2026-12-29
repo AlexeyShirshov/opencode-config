@@ -7,7 +7,7 @@
   "experimental": {
     "subagent_depth": 3
   },
-  "model": "opencode-go/beam-free",
+  "model": "opencode-go/muse-ember-1.1",
   "small_model": "openai/gpt-6-luna",
   // PDCA — только в oc-ds. Если скиллы семейства стоят на хосте в общем `skills/`
   // (вне этого снимка), здесь они закрыты правами (`deny` скрывает их из списка модели и запрещает загрузку),
@@ -18,14 +18,14 @@
     { "action": "skill", "resource": "pdca-*", "effect": "deny" },
     { "action": "subagent", "resource": "pdca-*", "effect": "deny" }
   ],
-  // ── Привязка ролей: модель профиля (`model`) действует на дефолтного агента (`build`,
-  // `plan` и всё, что не имеет явной привязки); роли ниже привязаны отдельно и её не
-  // наследуют. PDCA-ролей в oc-gp нет; остальные привязки совпадают с oc-ds.
+  // ── Привязка ролей: агенты без явной привязки наследуют модель профиля (`model`).
+  // PDCA-ролей в oc-gp нет; остальные привязки совпадают с oc-ds.
   // Проект может переопределить роль своим `.opencode/opencode.jsonc`
   // (проектный конфиг мержится после профиля).
   "agent": {
+    "build": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
     "architect": { "model": "openai/gpt-6.3-astra" },
-    "coder": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
+    "coder": { "model": "openai/gpt-6.2-sol", "variant": "low" },
 
     "scout": { "model": "openai/gpt-6-luna" }
   },
