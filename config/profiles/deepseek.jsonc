@@ -45,7 +45,7 @@
 
     "scout": { "model": "openai/gpt-6-luna" },
     "pdca-scout": { "model": "openai/gpt-6-luna" },
-    "pdca-orchestrator": { "model": "opencode-go/beam-contributor", "variant": "max" }
+    "pdca-orchestrator": { "model": "opencode-go/muse-ember-1.1", "variant": "max" }
   },
 
   // Скиллов в снимке нет: `pdca*` на хосте — пользовательская установка извне
