@@ -25,7 +25,7 @@
   "agent": {
     "build": { "model": "opencode-go/muse-ember-1.1", "variant": "max" },
     "architect": { "model": "openai/gpt-6.3-astra" },
-    "coder": { "model": "openai/gpt-6.2-sol", "variant": "low" },
+    "coder": { "model": "opencode-go/beam-contributor", "variant": "max" },
 
     "scout": { "model": "openai/gpt-6-luna" }
   },

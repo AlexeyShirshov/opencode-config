@@ -39,13 +39,13 @@
     "pdca-check": { "model": "openai/gpt-6.2-sol", "variant": "high" },
     "pdca-security-auditor": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
     "pdca-escalate": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
-    "pdca-executor": { "model": "openai/gpt-6.2-sol", "variant": "low" },
+    "pdca-executor": { "model": "opencode-go/beam-contributor", "variant": "max" },
     "architect": { "model": "openai/gpt-6.3-astra" },
-    "coder": { "model": "openai/gpt-6.2-sol", "variant": "low" },
+    "coder": { "model": "opencode-go/beam-contributor", "variant": "max" },
 
     "scout": { "model": "openai/gpt-6-luna" },
     "pdca-scout": { "model": "openai/gpt-6-luna" },
-    "pdca-orchestrator": { "model": "openai/gpt-6.2-sol", "variant": "medium" }
+    "pdca-orchestrator": { "model": "opencode-go/beam-contributor", "variant": "max" }
   },
 
   // Скиллов в снимке нет: `pdca*` на хосте — пользовательская установка извне

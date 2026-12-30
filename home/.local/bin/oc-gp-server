@@ -123,7 +123,11 @@ start() {
   mkdir -p "$(dirname "$log_file")" || die "cannot create $(dirname "$log_file")"
   ensure_password
   load_password || die "cannot read $env_file"
+  # Keep zen-failover's default routes unless the caller supplied a map.
+  local failover_map="${ZEN_FAILOVER_MAP-opencode/muse-ember-1.1-free=opencode-go/deepseek-v4.1-flash#max,opencode-go/muse-ember-1.1=opencode-go/deepseek-v4.1-flash#max,opencode-go/muse-spark-1.3-contributor=opencode-go/subq-savant-1.4-free}"
+  failover_map="${failover_map:+$failover_map,}opencode-go/beam-contributor=opencode-go/muse-ember-1.1#max"
   OPENCODE_CONFIG="$config" OPENCODE_PASSWORD="$OPENCODE_PASSWORD" \
+    ZEN_FAILOVER_MAP="$failover_map" \
     nohup opencode serve --hostname 127.0.0.1 --port "$port" \
     >>"$log_file" 2>&1 </dev/null &
   local pid=$!
